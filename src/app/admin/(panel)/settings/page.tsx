@@ -1,0 +1,38 @@
+import { saveSettings } from "@/app/admin/actions";
+import { PageTitle, Saved } from "@/components/admin-ui";
+import { settings } from "@/lib/store";
+import { stripeEnabled } from "@/lib/stripe";
+
+export const metadata = { title: "Ayarlar" };
+
+export default async function SettingsPage({ searchParams }: PageProps<"/admin/settings">) {
+  const s = settings();
+  const usd = (c: string) => (c ? (Number(c) / 100).toFixed(2) : "");
+  return (
+    <div className="max-w-2xl">
+      <PageTitle>Ayarlar</PageTitle>
+      <Saved show={!!(await searchParams).saved} />
+      <form action={saveSettings} className="card space-y-4 p-5">
+        <label className="block"><span className="label">Mağaza / marka adı</span><input name="store_name" defaultValue={s.store_name} className="input" /></label>
+        <label className="block"><span className="label">Üst duyuru şeridi (boş = gizli)</span><input name="announcement" defaultValue={s.announcement} className="input" /></label>
+        <label className="block"><span className="label">Ana sayfa başlığı</span><input name="hero_title" defaultValue={s.hero_title} className="input" /></label>
+        <label className="block"><span className="label">Ana sayfa alt metni</span><textarea name="hero_subtitle" rows={3} defaultValue={s.hero_subtitle} className="input" /></label>
+        <label className="block"><span className="label">İletişim e-postası</span><input name="contact_email" type="email" defaultValue={s.contact_email} className="input" /></label>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="block"><span className="label">Sabit kargo ücreti (USD)</span><input name="shipping_flat_cents" inputMode="decimal" defaultValue={usd(s.shipping_flat_cents)} className="input" /></label>
+          <label className="block"><span className="label">Ücretsiz kargo alt sınırı (USD, boş = yok)</span><input name="free_shipping_over_cents" inputMode="decimal" defaultValue={usd(s.free_shipping_over_cents)} className="input" /></label>
+        </div>
+        <button className="btn btn-primary">Kaydet</button>
+      </form>
+      <div className="card mt-6 p-5 text-sm">
+        <h2 className="font-semibold">Ödeme</h2>
+        <p className="mt-2">
+          Stripe: {stripeEnabled() ? <b className="text-emerald-700">bağlı{process.env.STRIPE_SECRET_KEY?.startsWith("sk_test") ? " (test modu)" : " (CANLI)"}</b> : <b className="text-red-700">yapılandırılmamış</b>}
+          {" · "}Webhook: {process.env.STRIPE_WEBHOOK_SECRET ? "var" : <b className="text-red-700">yok</b>}
+          {" · "}Satış vergisi: {process.env.STRIPE_AUTOMATIC_TAX === "true" ? "Stripe Tax açık" : "kapalı"}
+        </p>
+        <p className="mt-1 text-ink/55">Anahtarlar sunucudaki .env.local dosyasından okunur, buradan değiştirilemez.</p>
+      </div>
+    </div>
+  );
+}

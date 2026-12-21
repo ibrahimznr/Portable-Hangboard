@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4efe7"/><stop offset="1" stop-color="#e7ddcd"/></linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9a66b"/><stop offset="1" stop-color="#b57a40"/></linearGradient>
+  </defs>
+  <rect width="800" height="800" fill="url(#bg)"/>
+  <path d="M330 120 C300 220 300 300 312 330" stroke="#3f4a52" stroke-width="14" fill="none" stroke-linecap="round"/>
+  <path d="M470 120 C500 220 500 300 488 330" stroke="#3f4a52" stroke-width="14" fill="none" stroke-linecap="round"/>
+  <rect x="250" y="300" width="300" height="340" rx="42" fill="url(#wood)"/>
+  <g stroke="#a06a36" stroke-opacity=".35" fill="none" stroke-width="3">
+    <path d="M262 360 C360 350 440 372 540 358"/><path d="M262 470 C360 462 440 490 540 474"/><path d="M262 590 C360 580 440 600 540 588"/>
+  </g>
+  <rect x="300" y="345" width="200" height="34" rx="12" fill="#7a4a22"/>
+  <rect x="300" y="410" width="200" height="56" rx="14" fill="#7a4a22"/>
+  <rect x="300" y="498" width="200" height="44" rx="14" fill="#7a4a22"/>
+  <circle cx="400" cy="590" r="28" fill="#7a4a22"/>
+  <circle cx="312" cy="330" r="10" fill="#3f4a52"/><circle cx="488" cy="330" r="10" fill="#3f4a52"/>
+  <text x="400" y="720" text-anchor="middle" font-family="Arial" font-size="24" fill="#8a7b67">PLACEHOLDER — replace with your product photo</text>
+</svg>

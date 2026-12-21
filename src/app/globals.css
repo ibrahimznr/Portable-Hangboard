@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+@theme {
+  --color-wood-50: #faf6f0;
+  --color-wood-100: #f2e9dc;
+  --color-wood-200: #e4d2b8;
+  --color-wood-400: #c98d52;
+  --color-wood-600: #9b622c;
+  --color-wood-800: #5e3a18;
+  --color-ink: #1d2124;
+  --color-slate-ui: #3f4a52;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display-face), var(--font-inter), ui-sans-serif, sans-serif;
+}
+
+body {
+  background: var(--color-wood-50);
+  color: var(--color-ink);
+}
+
+.btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50;
+}
+.btn-primary {
+  @apply bg-ink text-white hover:bg-slate-ui;
+}
+.btn-outline {
+  @apply border border-ink/20 bg-white text-ink hover:border-ink;
+}
+.input {
+  @apply w-full rounded-lg border border-ink/15 bg-white px-3 py-2.5 text-[15px] outline-none focus:border-ink focus:ring-2 focus:ring-ink/10;
+}
+.label {
+  @apply mb-1 block text-sm font-medium text-ink/80;
+}
+.card {
+  @apply rounded-2xl border border-ink/10 bg-white;
+}
+.prose-plain p + p {
+  @apply mt-3;
+}

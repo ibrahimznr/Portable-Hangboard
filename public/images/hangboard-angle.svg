@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+  <rect width="800" height="800" fill="#2b2f33"/>
+  <g transform="translate(400 420) skewY(-8)">
+    <rect x="-200" y="-170" width="70" height="340" rx="30" fill="#8a5a2e"/>
+    <rect x="-150" y="-170" width="330" height="340" rx="40" fill="#c98d52"/>
+    <rect x="-100" y="-120" width="230" height="40" rx="14" fill="#6b3f1c"/>
+    <rect x="-100" y="-50" width="230" height="60" rx="16" fill="#6b3f1c"/>
+    <rect x="-100" y="40" width="230" height="46" rx="16" fill="#6b3f1c"/>
+  </g>
+  <text x="400" y="740" text-anchor="middle" font-family="Arial" font-size="24" fill="#9aa3aa">PLACEHOLDER — angle view</text>
+</svg>

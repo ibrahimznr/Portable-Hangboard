@@ -1,0 +1,174 @@
+import Image from "next/image";
+import Link from "next/link";
+import { money } from "@/lib/format";
+import { activeProducts, publishedFaqs, publishedTests, reservedQty, settings } from "@/lib/store";
+
+const FEATURES = [
+  { t: "One solid block", d: "CNC-machined from a single piece of kiln-dried hardwood. No glue lines, no screws." },
+  { t: "Multiple edge depths", d: "Train progressively from deep, friendly edges down to small crimps, plus a pinch slot." },
+  { t: "Goes anywhere", d: "Fits in a backpack. Train at home, at the gym, at the crag or in a hotel room." },
+  { t: "Skin-friendly finish", d: "Hand-sanded and oil-finished: grippy, warm and easy on your fingertips." },
+];
+
+const USES = [
+  { t: "Lift it", d: "Clip a loading pin or a kettlebell to the cord and lift from the floor. Precise, measurable loads." },
+  { t: "Pulley assisted", d: "Run the cord through a pulley to take weight off for rehab or easier sessions." },
+  { t: "Hang it", d: "Loop the cord over a pull-up bar, beam or tree branch and hang like a classic board." },
+];
+
+const STEPS = [
+  { t: "Pre-order", d: "Reserve your block. You get an order code right away." },
+  { t: "Batch closes", d: "We size the production run to the pre-orders we receive." },
+  { t: "CNC + hand finish", d: "Each block is machined, inspected, sanded and oiled." },
+  { t: "Ships to you", d: "Tracked international shipping to the US. We email you at every step." },
+];
+
+export default function Home() {
+  const s = settings();
+  const products = activeProducts();
+  const hero = products[0];
+  const tests = publishedTests().slice(0, 3);
+  const faqs = publishedFaqs().slice(0, 4);
+
+  return (
+    <>
+      <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 pt-10 pb-16 md:grid-cols-2 md:pt-16">
+        <div>
+          <span className="inline-block rounded-full bg-wood-200 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-wood-800">
+            Founding batch · Pre-order
+          </span>
+          <h1 className="mt-4 font-display text-4xl leading-[1.05] font-extrabold tracking-tight sm:text-5xl lg:text-6xl">
+            {s.hero_title}
+          </h1>
+          <p className="mt-5 max-w-lg text-lg text-ink/70">{s.hero_subtitle}</p>
+          {hero && (
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Link href={`/products/${hero.slug}`} className="btn btn-primary">
+                Pre-order — from {money(hero.price_cents)}
+              </Link>
+              <Link href="/tests" className="btn btn-outline">See durability tests</Link>
+            </div>
+          )}
+        </div>
+        {hero?.images[0] && (
+          <div className="relative aspect-square overflow-hidden rounded-3xl bg-wood-100">
+            <Image src={hero.images[0]} alt={hero.name} fill priority className="object-cover" sizes="(min-width: 768px) 50vw, 100vw" unoptimized={hero.images[0].endsWith(".svg")} />
+          </div>
+        )}
+      </section>
+
+      <section className="border-y border-ink/10 bg-white">
+        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-14 sm:grid-cols-2 lg:grid-cols-4">
+          {FEATURES.map((f) => (
+            <div key={f.t}>
+              <div className="h-1 w-10 rounded bg-wood-400" />
+              <h3 className="mt-4 font-display text-lg font-semibold">{f.t}</h3>
+              <p className="mt-2 text-sm text-ink/65">{f.d}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section id="product" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-20">
+        <h2 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">Shop</h2>
+        <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {products.map((p) => {
+            const left = p.preorder_limit != null ? Math.max(0, p.preorder_limit - reservedQty(p.id)) : null;
+            return (
+              <Link key={p.id} href={`/products/${p.slug}`} className="card group overflow-hidden transition hover:shadow-lg">
+                <div className="relative aspect-square bg-wood-100">
+                  {p.images[0] && (
+                    <Image src={p.images[0]} alt={p.name} fill className="object-cover transition group-hover:scale-[1.02]" sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" unoptimized={p.images[0].endsWith(".svg")} />
+                  )}
+                </div>
+                <div className="p-5">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <h3 className="font-display text-lg font-semibold">{p.name}</h3>
+                    <div className="font-semibold">{money(p.price_cents)}</div>
+                  </div>
+                  <p className="mt-1 text-sm text-ink/60">{p.tagline}</p>
+                  {left != null && (
+                    <p className="mt-3 text-xs font-semibold text-wood-600">
+                      {left > 0 ? `${left} of ${p.preorder_limit} left in this batch` : "Sold out — join the next batch"}
+                    </p>
+                  )}
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="bg-ink text-white">
+        <div className="mx-auto max-w-6xl px-4 py-20">
+          <h2 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">Three ways to train</h2>
+          <div className="mt-10 grid gap-6 md:grid-cols-3">
+            {USES.map((u, i) => (
+              <div key={u.t} className="rounded-2xl border border-white/10 p-6">
+                <div className="font-display text-4xl font-extrabold text-wood-400">0{i + 1}</div>
+                <h3 className="mt-3 text-lg font-semibold">{u.t}</h3>
+                <p className="mt-2 text-sm text-white/65">{u.d}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 py-20">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <h2 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">Built to be loaded</h2>
+          <Link href="/tests" className="text-sm font-semibold underline underline-offset-4">All test results →</Link>
+        </div>
+        {tests.length ? (
+          <div className="mt-8 grid gap-6 md:grid-cols-3">
+            {tests.map((t) => (
+              <div key={t.id} className="card p-6">
+                <div className="font-display text-2xl font-extrabold text-wood-600">{t.metric}</div>
+                <h3 className="mt-2 font-semibold">{t.title}</h3>
+                <p className="mt-2 text-sm text-ink/60">{t.result}</p>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="mt-6 max-w-2xl text-ink/65">
+            Our prototypes are going through static load and fatigue testing right now. We publish every result here — methods
+            included — before the first block ships.
+          </p>
+        )}
+      </section>
+
+      <section className="border-y border-ink/10 bg-white">
+        <div className="mx-auto max-w-6xl px-4 py-20">
+          <h2 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">How the pre-order works</h2>
+          <ol className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {STEPS.map((st, i) => (
+              <li key={st.t}>
+                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-wood-200 font-bold text-wood-800">{i + 1}</div>
+                <h3 className="mt-4 font-semibold">{st.t}</h3>
+                <p className="mt-1 text-sm text-ink/60">{st.d}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {faqs.length > 0 && (
+        <section className="mx-auto max-w-3xl px-4 py-20">
+          <h2 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">Questions</h2>
+          <div className="mt-8 divide-y divide-ink/10 border-y border-ink/10">
+            {faqs.map((f) => (
+              <details key={f.id} className="group py-4">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold">
+                  {f.question}
+                  <span className="text-xl text-ink/40 transition group-open:rotate-45">+</span>
+                </summary>
+                <p className="mt-3 whitespace-pre-line text-ink/70">{f.answer}</p>
+              </details>
+            ))}
+          </div>
+          <Link href="/faq" className="mt-6 inline-block text-sm font-semibold underline underline-offset-4">All questions →</Link>
+        </section>
+      )}
+    </>
+  );
+}
