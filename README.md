@@ -14,6 +14,18 @@ Vitrin İngilizce, yönetim paneli Türkçe.
 - **Ön sipariş kontenjanı:** ürün başına parti limiti, dolunca "Sold out"
 - **Yönetim (`/admin`):** pano (ciro, üretilecek adet), siparişler (filtre, toplu durum, kargo/takip no, iç not, CSV), ürün ekle/düzenle/sil (görsel yükleme, seçenekler, özellikler), testler, SSS, müşteriler, ayarlar (marka adı, duyuru, kargo ücreti)
 
+## Adresler
+
+| Sayfa | Adres (yerel) |
+|---|---|
+| Mağaza (müşteri tarafı) | http://localhost:3100 |
+| **Admin paneli girişi** | **http://localhost:3100/admin/login** |
+| Admin paneli | http://localhost:3100/admin (giriş yapılmamışsa giriş sayfasına yönlendirir) |
+| Müşteri sipariş takibi | http://localhost:3100/order-status |
+
+Admin paneline yalnız `admin` rolündeki hesaplar girebilir; ilk yöneticiyi aşağıdaki `npm run create-admin` ile oluşturun.
+Sitenin menüsünde admin bağlantısı bilerek yoktur. Yönetici hesabıyla giriş yaptıysanız "My account" sayfasında "Admin panel" düğmesi çıkar.
+
 ## Kurulum
 
 ```powershell
