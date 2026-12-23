@@ -1,4 +1,4 @@
-# Hangboard Store
+# cruxready
 
 Portable hangboard (tırmanış bloğu) için ABD pazarına yönelik ön sipariş e-ticaret sitesi.
 Vitrin İngilizce, yönetim paneli Türkçe.

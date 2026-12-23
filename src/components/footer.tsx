@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { settings } from "@/lib/store";
+import { Logo } from "./logo";
 
 export function Footer() {
   const s = settings();
@@ -7,7 +8,7 @@ export function Footer() {
     <footer className="mt-24 border-t border-ink/10 bg-white">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 text-sm sm:grid-cols-3">
         <div>
-          <div className="font-display text-lg font-extrabold">{s.store_name}</div>
+          <Logo name={s.store_name} className="text-xl" />
           <p className="mt-2 text-ink/60">CNC-machined hardwood grip trainers. Designed and made in Türkiye.</p>
         </div>
         <div className="flex flex-col gap-2 text-ink/70">

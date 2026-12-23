@@ -2,6 +2,7 @@ import Link from "next/link";
 import { currentUser } from "@/lib/auth";
 import { settings } from "@/lib/store";
 import { CartButton } from "./cart-button";
+import { Logo } from "./logo";
 import { MobileNav } from "./mobile-nav";
 
 const NAV = [
@@ -24,8 +25,8 @@ export async function Header() {
       <header className="sticky top-0 z-30 border-b border-ink/10 bg-wood-50/90 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4">
           <MobileNav nav={NAV} accountHref={user ? "/account" : "/account/login"} />
-          <Link href="/" className="font-display text-lg font-extrabold tracking-tight">
-            {s.store_name}
+          <Link href="/" className="leading-none">
+            <Logo name={s.store_name} className="text-2xl" />
           </Link>
           <nav className="ml-8 hidden gap-6 text-sm font-medium text-ink/70 md:flex">
             {NAV.map((n) => (

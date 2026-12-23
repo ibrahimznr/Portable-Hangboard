@@ -10,6 +10,7 @@
   --color-ink: #1d2124;
   --color-slate-ui: #3f4a52;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-logo: var(--font-logo-face), var(--font-inter), ui-sans-serif, sans-serif;
   --font-display: var(--font-display-face), var(--font-inter), ui-sans-serif, sans-serif;
 }
 
