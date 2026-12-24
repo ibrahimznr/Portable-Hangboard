@@ -1,5 +1,6 @@
 import { saveSettings } from "@/app/admin/actions";
 import { PageTitle, Saved } from "@/components/admin-ui";
+import { LogoUploader } from "@/components/logo-uploader";
 import { settings } from "@/lib/store";
 import { stripeEnabled } from "@/lib/stripe";
 
@@ -12,6 +13,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/admin/s
     <div className="max-w-2xl">
       <PageTitle>Ayarlar</PageTitle>
       <Saved show={!!(await searchParams).saved} />
+      <LogoUploader name={s.store_name} src={s.logo} />
       <form action={saveSettings} className="card space-y-4 p-5">
         <label className="block"><span className="label">Mağaza / marka adı</span><input name="store_name" defaultValue={s.store_name} className="input" /></label>
         <label className="block"><span className="label">Üst duyuru şeridi (boş = gizli)</span><input name="announcement" defaultValue={s.announcement} className="input" /></label>

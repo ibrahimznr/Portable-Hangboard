@@ -26,7 +26,7 @@ export async function Header() {
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4">
           <MobileNav nav={NAV} accountHref={user ? "/account" : "/account/login"} />
           <Link href="/" className="leading-none">
-            <Logo name={s.store_name} className="text-2xl" />
+            <Logo name={s.store_name} src={s.logo} className="text-2xl" />
           </Link>
           <nav className="ml-8 hidden gap-6 text-sm font-medium text-ink/70 md:flex">
             {NAV.map((n) => (

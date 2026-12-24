@@ -27,6 +27,54 @@ export async function uploadImage(fd: FormData): Promise<{ url?: string; error?:
   return { url: `/uploads/${name}` };
 }
 
+// ---------- Logo ----------
+export type LogoState = { error?: string; ok?: string } | undefined;
+
+async function setLogo(url: string) {
+  const old = get<{ value: string }>("SELECT value FROM settings WHERE key = 'logo'")?.value;
+  run("INSERT INTO settings (key, value) VALUES ('logo', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value", url);
+  // Yalnız bu alandan yüklenmiş eski logo dosyası silinir
+  if (old && /^\/uploads\/logo-[a-f0-9]+\.(svg|png)$/.test(old)) await fs.rm(path.join(UPLOAD_DIR, path.basename(old)), { force: true });
+  revalidatePath("/", "layout");
+}
+
+export async function uploadLogo(_: LogoState, fd: FormData): Promise<LogoState> {
+  await requireAdmin();
+  const file = fd.get("file");
+  if (!(file instanceof File) || file.size === 0) return { error: "Dosya seçilmedi." };
+  if (file.size > 1024 * 1024) return { error: "Logo en fazla 1 MB olabilir." };
+  const buf = Buffer.from(await file.arrayBuffer());
+
+  let ext: string;
+  let warning = "";
+  if (buf.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))) {
+    ext = ".png";
+  } else {
+    const svg = buf.toString("utf8");
+    const root = svg.match(/<svg\b[^>]*>/i)?.[0];
+    if (!root || !/<\/svg>\s*$/i.test(svg)) return { error: "Bu dosya geçerli bir SVG ya da PNG değil." };
+    if (!/xmlns\s*=/.test(root)) return { error: "SVG dosyasında xmlns bilgisi yok. Illustrator'dan SVG olarak yeniden dışa aktarın." };
+    if (/<script\b|\son[a-z]+\s*=|javascript:|<foreignObject\b/i.test(svg)) {
+      return { error: "SVG içinde kod (script) var; güvenlik için kabul edilmedi. Illustrator'dan yeniden dışa aktarın." };
+    }
+    if (!/viewBox\s*=/.test(root)) return { error: "SVG dosyasında viewBox yok, doğru ölçeklenemez. Dışa aktarırken 'Responsive' seçeneğini açın." };
+    if (/<text\b/i.test(svg)) warning = " Uyarı: logoda konturlara çevrilmemiş yazı var, müşterilerde farklı yazı tipiyle görünebilir.";
+    else if (/<image\b[^>]*href\s*=\s*["'](?!data:)/i.test(svg)) warning = " Uyarı: logoda dosyaya gömülmemiş (bağlantılı) bir görsel var, sitede görünmez.";
+    ext = ".svg";
+  }
+
+  const name = `logo-${crypto.randomBytes(8).toString("hex")}${ext}`;
+  await fs.mkdir(UPLOAD_DIR, { recursive: true });
+  await fs.writeFile(path.join(UPLOAD_DIR, name), buf);
+  await setLogo(`/uploads/${name}`);
+  return { ok: "Logo yüklendi, sitede görünüyor." + warning };
+}
+
+export async function removeLogo() {
+  await requireAdmin();
+  await setLogo("");
+}
+
 // ---------- Ürünler ----------
 function parseJson<T>(v: string, fallback: T): T {
   try {

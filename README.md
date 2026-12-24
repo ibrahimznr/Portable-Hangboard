@@ -12,7 +12,7 @@ Vitrin İngilizce, yönetim paneli Türkçe.
 - **Ödeme:** misafir ya da üye; isteğe bağlı ödeme sırasında hesap oluşturma; Stripe Checkout (kart, Apple/Google Pay), isteğe bağlı Stripe Tax ile ABD satış vergisi
 - **Sipariş kodu:** `HB-XXXXXX`; müşteri kod + e-posta ile `/order-status`'tan takip eder
 - **Ön sipariş kontenjanı:** ürün başına parti limiti, dolunca "Sold out"
-- **Yönetim (`/admin`):** pano (ciro, üretilecek adet), siparişler (filtre, toplu durum, kargo/takip no, iç not, CSV), ürün ekle/düzenle/sil (görsel yükleme, seçenekler, özellikler), testler, SSS, müşteriler, ayarlar (marka adı, duyuru, kargo ücreti)
+- **Yönetim (`/admin`):** pano (ciro, üretilecek adet), siparişler (filtre, toplu durum, kargo/takip no, iç not, CSV), ürün ekle/düzenle/sil (görsel yükleme, seçenekler, özellikler), testler, SSS, müşteriler, ayarlar (logo – SVG/PNG, marka adı, duyuru, kargo ücreti)
 
 ## Adresler
 
