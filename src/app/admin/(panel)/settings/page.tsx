@@ -24,6 +24,13 @@ export default async function SettingsPage({ searchParams }: PageProps<"/admin/s
           <label className="block"><span className="label">Sabit kargo ücreti (USD)</span><input name="shipping_flat_cents" inputMode="decimal" defaultValue={usd(s.shipping_flat_cents)} className="input" /></label>
           <label className="block"><span className="label">Ücretsiz kargo alt sınırı (USD, boş = yok)</span><input name="free_shipping_over_cents" inputMode="decimal" defaultValue={usd(s.free_shipping_over_cents)} className="input" /></label>
         </div>
+        <fieldset className="space-y-4 border-t border-ink/10 pt-4">
+          <legend className="float-left w-full font-semibold">Fatura bilgileri</legend>
+          <p className="clear-both text-xs text-ink/55">Yeni kesilen faturalarda görünür; daha önce kesilenler değişmez.</p>
+          <label className="block"><span className="label">Şirket unvanı (boş = mağaza adı)</span><input name="invoice_seller_name" defaultValue={s.invoice_seller_name} className="input" /></label>
+          <label className="block"><span className="label">Şirket adresi</span><textarea name="invoice_address" rows={3} defaultValue={s.invoice_address} className="input" /></label>
+          <label className="block"><span className="label">Vergi no / EIN (ops.)</span><input name="invoice_tax_id" defaultValue={s.invoice_tax_id} className="input" /></label>
+        </fieldset>
         <button className="btn btn-primary">Kaydet</button>
       </form>
       <div className="card mt-6 p-5 text-sm">

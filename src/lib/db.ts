@@ -82,6 +82,17 @@ CREATE TABLE IF NOT EXISTS order_items (
   qty INTEGER NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS invoices (
+  id INTEGER PRIMARY KEY,
+  order_id INTEGER NOT NULL UNIQUE REFERENCES orders(id),
+  number TEXT NOT NULL UNIQUE,
+  seller_name TEXT NOT NULL,
+  seller_address TEXT NOT NULL DEFAULT '',
+  seller_tax_id TEXT NOT NULL DEFAULT '',
+  seller_email TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
 CREATE TABLE IF NOT EXISTS faqs (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   question TEXT NOT NULL,
@@ -108,7 +119,7 @@ CREATE TABLE IF NOT EXISTS settings (
 );
 `;
 
-type G = typeof globalThis & { __db?: DatabaseSync };
+type G = typeof globalThis & { __db?: DatabaseSync; __dbSchema?: string };
 
 function open(): DatabaseSync {
   fs.mkdirSync(UPLOAD_DIR, { recursive: true });
@@ -123,6 +134,11 @@ export function db(): DatabaseSync {
     g.__db = open();
     // İlk açılışta tablolar boşsa örnek içerik yükle
     seedIfEmpty(g.__db);
+    g.__dbSchema = SCHEMA;
+  } else if (g.__dbSchema !== SCHEMA) {
+    // Geliştirme: kod yenilendi, sunucu yeniden başlamadan yeni tablolar oluşsun
+    g.__db.exec(SCHEMA);
+    g.__dbSchema = SCHEMA;
   }
   return g.__db;
 }

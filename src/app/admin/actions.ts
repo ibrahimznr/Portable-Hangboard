@@ -8,6 +8,7 @@ import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { get, run, UPLOAD_DIR } from "@/lib/db";
 import { centsFromInput, slugify } from "@/lib/format";
+import { createInvoiceFor } from "@/lib/invoices";
 import { ORDER_STATUSES, type OrderStatus, type ProductOption, type Spec } from "@/lib/types";
 
 const str = (fd: FormData, k: string, max = 5000) => String(fd.get(k) ?? "").trim().slice(0, max);
@@ -156,7 +157,15 @@ export async function updateOrder(fd: FormData) {
     status, str(fd, "carrier", 100), str(fd, "tracking_number", 100), str(fd, "admin_note", 5000), id
   );
   revalidatePath(`/admin/orders/${id}`);
-  redirect(`/admin/orders/${id}?saved=1`);
+  // Açılır pencereden kaydedildiyse aynı listeye ve pencereye dön (yalnız bu sayfaya)
+  const back = str(fd, "back", 500);
+  redirect(back.startsWith("/admin/orders?") ? `${back}&saved=1` : `/admin/orders/${id}?saved=1`);
+}
+
+export async function createInvoice(fd: FormData) {
+  await requireAdmin();
+  createInvoiceFor(Number(fd.get("id")));
+  revalidatePath("/admin/orders", "layout");
 }
 
 export async function bulkOrderStatus(fd: FormData) {
@@ -213,6 +222,7 @@ export async function deleteTest(fd: FormData) {
 // ---------- Ayarlar ----------
 const SETTING_KEYS = [
   "store_name", "announcement", "hero_title", "hero_subtitle", "contact_email", "shipping_flat_cents", "free_shipping_over_cents",
+  "invoice_seller_name", "invoice_address", "invoice_tax_id",
 ] as const;
 
 export async function saveSettings(fd: FormData) {
