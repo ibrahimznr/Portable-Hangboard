@@ -129,12 +129,15 @@ export function db(): DatabaseSync {
 
 type Row = Record<string, unknown>;
 
+// node:sqlite satırları prototipsiz nesne döndürür; React bunları istemci bileşenine geçirmez.
+// Bu yüzden satırlar burada düz nesneye çevrilir.
 export function all<T = Row>(sql: string, ...params: (string | number | null)[]): T[] {
-  return db().prepare(sql).all(...params) as T[];
+  return db().prepare(sql).all(...params).map((r) => ({ ...r })) as T[];
 }
 
 export function get<T = Row>(sql: string, ...params: (string | number | null)[]): T | undefined {
-  return db().prepare(sql).get(...params) as T | undefined;
+  const row = db().prepare(sql).get(...params);
+  return (row ? { ...row } : undefined) as T | undefined;
 }
 
 export function run(sql: string, ...params: (string | number | null)[]) {
