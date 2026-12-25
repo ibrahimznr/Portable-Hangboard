@@ -38,7 +38,7 @@ export default async function SuccessPage({ searchParams }: PageProps<"/checkout
       </h1>
       <p className="mt-3 text-ink/70">
         {paid
-          ? "Save your order code. You can check the status any time with your code and email address."
+          ? "Save your order code. You can check the status any time with your code."
           : "We haven't received a payment confirmation yet. If you just paid, refresh this page in a moment."}
       </p>
       {!paid && !stripeEnabled() && process.env.NODE_ENV !== "production" && <DevPayButton code={order.code} token={t} />}

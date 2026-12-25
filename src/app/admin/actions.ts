@@ -6,6 +6,7 @@ import path from "node:path";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
+import { safeHttpsUrl } from "@/lib/carriers";
 import { get, run, UPLOAD_DIR } from "@/lib/db";
 import { centsFromInput, slugify } from "@/lib/format";
 import { createInvoiceFor } from "@/lib/invoices";
@@ -153,8 +154,9 @@ export async function updateOrder(fd: FormData) {
   const status = str(fd, "status") as OrderStatus;
   if (!ORDER_STATUSES.includes(status)) throw new Error("Geçersiz durum");
   run(
-    `UPDATE orders SET status=?, carrier=?, tracking_number=?, admin_note=?, updated_at=datetime('now') WHERE id=?`,
-    status, str(fd, "carrier", 100), str(fd, "tracking_number", 100), str(fd, "admin_note", 5000), id
+    `UPDATE orders SET status=?, carrier=?, tracking_number=?, tracking_url=?, admin_note=?, updated_at=datetime('now') WHERE id=?`,
+    status, str(fd, "carrier", 100), str(fd, "tracking_number", 100), safeHttpsUrl(str(fd, "tracking_url", 1000)),
+    str(fd, "admin_note", 5000), id
   );
   revalidatePath(`/admin/orders/${id}`);
   // Açılır pencereden kaydedildiyse aynı listeye ve pencereye dön (yalnız bu sayfaya)

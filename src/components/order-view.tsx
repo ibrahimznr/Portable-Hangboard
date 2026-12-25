@@ -1,10 +1,13 @@
+import { trackingLink } from "@/lib/carriers";
 import { all } from "@/lib/db";
 import { dateStr, money } from "@/lib/format";
 import { STATUS_LABEL_EN, type Order, type OrderItem, type OrderStatus } from "@/lib/types";
 
 const FLOW: OrderStatus[] = ["paid", "in_production", "shipped", "delivered"];
 
-export function OrderView({ order }: { order: Order }) {
+/** full=false: yalnız sipariş koduyla bakan ziyaretçi; ad, adres ve tutarlar gösterilmez. */
+export function OrderView({ order, full = true }: { order: Order; full?: boolean }) {
+  const track = trackingLink(order);
   const items = all<OrderItem>("SELECT * FROM order_items WHERE order_id = ?", order.id);
   const step = FLOW.indexOf(order.status);
   return (
@@ -19,8 +22,12 @@ export function OrderView({ order }: { order: Order }) {
 
       <div className="mt-5 rounded-xl bg-wood-100 px-4 py-3 text-sm">
         Status: <b>{STATUS_LABEL_EN[order.status]}</b>
-        {order.tracking_number && (
-          <div className="mt-1">Tracking: {order.carrier && `${order.carrier} · `}<span className="font-mono">{order.tracking_number}</span></div>
+        {order.carrier && <div className="mt-1">Carrier: <b>{order.carrier}</b></div>}
+        {order.tracking_number && <div className="mt-1">Tracking number: <span className="font-mono break-all">{order.tracking_number}</span></div>}
+        {track && (
+          <a href={track} target="_blank" rel="noopener noreferrer" className="btn btn-primary mt-3 !py-2">
+            Track package{order.carrier && ` on ${order.carrier}`} ↗
+          </a>
         )}
       </div>
 
@@ -39,11 +46,11 @@ export function OrderView({ order }: { order: Order }) {
         {items.map((it) => (
           <li key={it.id} className="flex justify-between gap-3">
             <span>{it.qty} × {it.name}{it.option_label && <span className="text-ink/55"> — {it.option_label}</span>}</span>
-            <span>{money(it.unit_price_cents * it.qty)}</span>
+            {full && <span>{money(it.unit_price_cents * it.qty)}</span>}
           </li>
         ))}
       </ul>
-      <dl className="mt-4 space-y-1 border-t border-ink/10 pt-4 text-sm">
+      {full && <><dl className="mt-4 space-y-1 border-t border-ink/10 pt-4 text-sm">
         <div className="flex justify-between"><dt>Subtotal</dt><dd>{money(order.subtotal_cents)}</dd></div>
         <div className="flex justify-between"><dt>Shipping</dt><dd>{order.shipping_cents ? money(order.shipping_cents) : "Free"}</dd></div>
         {order.tax_cents > 0 && <div className="flex justify-between"><dt>Sales tax</dt><dd>{money(order.tax_cents)}</dd></div>}
@@ -54,7 +61,7 @@ export function OrderView({ order }: { order: Order }) {
         {order.name}<br />
         {order.address1}{order.address2 && `, ${order.address2}`}<br />
         {order.city}, {order.state} {order.zip}
-      </div>
+      </div></>}
     </div>
   );
 }

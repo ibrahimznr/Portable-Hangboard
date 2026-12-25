@@ -61,7 +61,7 @@ export function seedIfEmpty(db: DatabaseSync) {
   const faqs: [string, string][] = [
     [
       "How does the pre-order work?",
-      "You pay when you place your order and receive an order code by email and on the confirmation page. We produce a small founding batch, and the number of units is set by the pre-orders we receive. You can check your order status at any time with your order code and email.",
+      "You pay when you place your order and receive an order code by email and on the confirmation page. We produce a small founding batch, and the number of units is set by the pre-orders we receive. You can check your order status at any time with your order code.",
     ],
     [
       "When will my order ship?",

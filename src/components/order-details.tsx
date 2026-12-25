@@ -1,4 +1,5 @@
 import { createInvoice, updateOrder } from "@/app/admin/actions";
+import { CARRIER_NAMES, trackingLink } from "@/lib/carriers";
 import { all } from "@/lib/db";
 import { dateStr, money } from "@/lib/format";
 import { canInvoice, invoiceFor } from "@/lib/invoices";
@@ -36,6 +37,8 @@ export function OrderDetails({ order: o, back }: { order: Order; back?: string }
   const stripeLink = o.stripe_payment_intent
     ? `https://dashboard.stripe.com/${process.env.STRIPE_SECRET_KEY?.startsWith("sk_test") ? "test/" : ""}payments/${o.stripe_payment_intent}`
     : null;
+
+  const track = trackingLink(o);
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
@@ -86,8 +89,14 @@ export function OrderDetails({ order: o, back }: { order: Order; back?: string }
           </select></label>
           <p className="mt-1 text-xs text-ink/50">&quot;İade edildi&quot; yalnız durumu değiştirir; parayı Stripe panelinden iade edin.</p>
         </div>
-        <label className="block"><span className="label">Kargo firması</span><input name="carrier" defaultValue={o.carrier} placeholder="UPS, DHL, USPS…" className="input" /></label>
+        <label className="block"><span className="label">Kargo firması</span><input name="carrier" list="carriers" defaultValue={o.carrier} placeholder="UPS, DHL, USPS…" className="input" /></label>
+        <datalist id="carriers">{CARRIER_NAMES.map((c) => <option key={c} value={c} />)}</datalist>
         <label className="block"><span className="label">Takip numarası</span><input name="tracking_number" defaultValue={o.tracking_number} className="input font-mono" /></label>
+        <div>
+          <label className="block"><span className="label">Takip bağlantısı (ops.)</span><input name="tracking_url" type="url" pattern="https://.*" title="https:// ile başlamalı" defaultValue={o.tracking_url} placeholder="https://…" className="input" /></label>
+          <p className="mt-1 text-xs text-ink/50">{CARRIER_NAMES.join(", ")} için boş bırakın, bağlantı takip numarasından oluşur. Başka şirketlerde takip sayfasının adresini yapıştırın.</p>
+          {track && <a href={track} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-sm underline">Müşterinin göreceği takip sayfası ↗</a>}
+        </div>
         <label className="block"><span className="label">İç not (müşteri görmez)</span><textarea name="admin_note" defaultValue={o.admin_note} rows={4} className="input" /></label>
         <button className="btn btn-primary w-full">Kaydet</button>
       </form>

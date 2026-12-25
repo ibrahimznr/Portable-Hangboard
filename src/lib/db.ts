@@ -64,6 +64,7 @@ CREATE TABLE IF NOT EXISTS orders (
   stripe_payment_intent TEXT,
   carrier TEXT NOT NULL DEFAULT '',
   tracking_number TEXT NOT NULL DEFAULT '',
+  tracking_url TEXT NOT NULL DEFAULT '',
   admin_note TEXT NOT NULL DEFAULT '',
   paid_at TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
@@ -121,10 +122,17 @@ CREATE TABLE IF NOT EXISTS settings (
 
 type G = typeof globalThis & { __db?: DatabaseSync; __dbSchema?: string };
 
+function applySchema(db: DatabaseSync) {
+  db.exec(SCHEMA);
+  // Eski veritabanlarına sonradan eklenen sütunlar
+  const cols = db.prepare("PRAGMA table_info(orders)").all().map((c) => c.name);
+  if (!cols.includes("tracking_url")) db.exec("ALTER TABLE orders ADD COLUMN tracking_url TEXT NOT NULL DEFAULT ''");
+}
+
 function open(): DatabaseSync {
   fs.mkdirSync(UPLOAD_DIR, { recursive: true });
   const db = new DatabaseSync(path.join(DATA_DIR, "store.db"));
-  db.exec(SCHEMA);
+  applySchema(db);
   return db;
 }
 
@@ -137,7 +145,7 @@ export function db(): DatabaseSync {
     g.__dbSchema = SCHEMA;
   } else if (g.__dbSchema !== SCHEMA) {
     // Geliştirme: kod yenilendi, sunucu yeniden başlamadan yeni tablolar oluşsun
-    g.__db.exec(SCHEMA);
+    applySchema(g.__db);
     g.__dbSchema = SCHEMA;
   }
   return g.__db;

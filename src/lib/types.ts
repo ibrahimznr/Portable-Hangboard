@@ -87,6 +87,7 @@ export type Order = {
   stripe_payment_intent: string | null;
   carrier: string;
   tracking_number: string;
+  tracking_url: string;
   admin_note: string;
   paid_at: string | null;
   created_at: string;
