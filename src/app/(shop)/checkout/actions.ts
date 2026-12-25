@@ -2,6 +2,7 @@
 
 import { z } from "zod";
 import { currentUser, hashPassword, startSession } from "@/lib/auth";
+import { checkoutChecksDisabled } from "@/lib/checkout-mode";
 import { get, run, tx } from "@/lib/db";
 import { newAccessToken, newOrderCode } from "@/lib/orders";
 import { productById, reservedQty, shippingFor } from "@/lib/store";
@@ -27,6 +28,15 @@ const formSchema = z.object({
   password: z.string().max(200),
 });
 
+// Test modunda (checkoutChecksDisabled) kullanılır: adres alanları boş ya da hatalı olabilir
+const relaxedFormSchema = formSchema.extend({
+  name: z.string().trim().max(120),
+  address1: z.string().trim().max(200),
+  city: z.string().trim().max(100),
+  state: z.string().trim().max(40),
+  zip: z.string().trim().max(20),
+});
+
 export type CheckoutResult = { ok: true; redirectUrl: string } | { ok: false; error: string };
 
 export async function placeOrder(formData: FormData): Promise<CheckoutResult> {
@@ -39,7 +49,7 @@ export async function placeOrder(formData: FormData): Promise<CheckoutResult> {
     return { ok: false, error: "Your cart is empty or invalid." };
   }
 
-  const parsed = formSchema.safeParse({
+  const parsed = (checkoutChecksDisabled() ? relaxedFormSchema : formSchema).safeParse({
     email: user?.email ?? formData.get("email"),
     name: formData.get("name"),
     phone: formData.get("phone") ?? "",

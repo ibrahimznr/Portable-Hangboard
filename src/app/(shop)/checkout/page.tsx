@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { currentUser } from "@/lib/auth";
+import { checkoutChecksDisabled } from "@/lib/checkout-mode";
 import { all } from "@/lib/db";
 import { settings } from "@/lib/store";
 import { stripeEnabled } from "@/lib/stripe";
@@ -24,6 +25,7 @@ export default async function CheckoutPage() {
       shippingFlatCents={Number(s.shipping_flat_cents || 0)}
       freeOverCents={s.free_shipping_over_cents ? Number(s.free_shipping_over_cents) : null}
       paymentsLive={stripeEnabled()}
+      checksDisabled={checkoutChecksDisabled()}
     />
   );
 }

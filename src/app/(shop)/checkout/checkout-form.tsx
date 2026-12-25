@@ -13,9 +13,11 @@ type Props = {
   shippingFlatCents: number;
   freeOverCents: number | null;
   paymentsLive: boolean;
+  /** Test modu: adres alanları zorunlu değil (bkz. lib/checkout-mode.ts) */
+  checksDisabled: boolean;
 };
 
-export function CheckoutForm({ user, prefill, shippingFlatCents, freeOverCents, paymentsLive }: Props) {
+export function CheckoutForm({ user, prefill, shippingFlatCents, freeOverCents, paymentsLive, checksDisabled }: Props) {
   const { lines, subtotalCents, ready } = useCart();
   const [error, setError] = useState<string | null>(null);
   const [createAccount, setCreateAccount] = useState(false);
@@ -32,7 +34,10 @@ export function CheckoutForm({ user, prefill, shippingFlatCents, freeOverCents, 
     );
   }
 
-  const onSubmit = (fd: FormData) => {
+  // <form action> yerine onSubmit: action, hata dönse bile formu sıfırlayıp yazılanları siliyordu
+  const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget);
     setError(null);
     fd.set("cart", JSON.stringify(lines.map((l) => ({ productId: l.productId, optionLabel: l.optionLabel, qty: l.qty }))));
     start(async () => {
@@ -46,7 +51,7 @@ export function CheckoutForm({ user, prefill, shippingFlatCents, freeOverCents, 
 
   return (
     <div className="mx-auto grid max-w-6xl gap-10 px-4 py-10 lg:grid-cols-[1fr_380px]">
-      <form action={onSubmit} className="space-y-8">
+      <form onSubmit={onSubmit} className="space-y-8">
         <h1 className="font-display text-3xl font-extrabold tracking-tight">Checkout</h1>
 
         <section>
@@ -70,11 +75,11 @@ export function CheckoutForm({ user, prefill, shippingFlatCents, freeOverCents, 
           <h2 className="font-semibold">Shipping address (United States)</h2>
           <div>
             <label className="label" htmlFor="name">Full name</label>
-            <input id="name" name="name" required autoComplete="name" defaultValue={v("name") || user?.name} className="input" />
+            <input id="name" name="name" required={!checksDisabled} autoComplete="name" defaultValue={v("name") || user?.name} className="input" />
           </div>
           <div>
             <label className="label" htmlFor="address1">Address</label>
-            <input id="address1" name="address1" required autoComplete="address-line1" defaultValue={v("address1")} className="input" />
+            <input id="address1" name="address1" required={!checksDisabled} autoComplete="address-line1" defaultValue={v("address1")} className="input" />
           </div>
           <div>
             <label className="label" htmlFor="address2">Apartment, suite, etc. (optional)</label>
@@ -83,18 +88,18 @@ export function CheckoutForm({ user, prefill, shippingFlatCents, freeOverCents, 
           <div className="grid gap-3 sm:grid-cols-3">
             <div>
               <label className="label" htmlFor="city">City</label>
-              <input id="city" name="city" required autoComplete="address-level2" defaultValue={v("city")} className="input" />
+              <input id="city" name="city" required={!checksDisabled} autoComplete="address-level2" defaultValue={v("city")} className="input" />
             </div>
             <div>
               <label className="label" htmlFor="state">State</label>
-              <select id="state" name="state" required autoComplete="address-level1" defaultValue={v("state")} className="input">
+              <select id="state" name="state" required={!checksDisabled} autoComplete="address-level1" defaultValue={v("state")} className="input">
                 <option value="">Select…</option>
                 {US_STATES.map((s) => <option key={s.code} value={s.code}>{s.name}</option>)}
               </select>
             </div>
             <div>
               <label className="label" htmlFor="zip">ZIP code</label>
-              <input id="zip" name="zip" required inputMode="numeric" autoComplete="postal-code" defaultValue={v("zip")} className="input" />
+              <input id="zip" name="zip" required={!checksDisabled} inputMode="numeric" autoComplete="postal-code" defaultValue={v("zip")} className="input" />
             </div>
           </div>
           <div>
@@ -123,6 +128,12 @@ export function CheckoutForm({ user, prefill, shippingFlatCents, freeOverCents, 
         {!paymentsLive && (
           <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900 ring-1 ring-amber-200">
             Payments are not configured yet (STRIPE_SECRET_KEY is empty). The order will be created as &quot;awaiting payment&quot;.
+          </p>
+        )}
+
+        {checksDisabled && (
+          <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900 ring-1 ring-amber-200">
+            Test mode: address and ZIP checks are off (CHECKOUT_SKIP_VALIDATION).
           </p>
         )}
 
