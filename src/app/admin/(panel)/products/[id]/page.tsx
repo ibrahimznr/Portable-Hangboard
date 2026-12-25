@@ -14,6 +14,12 @@ export default async function EditProduct({ params, searchParams }: PageProps<"/
         {p.name}
       </PageTitle>
       <Saved show={!!(await searchParams).saved} />
+      {p.status !== "active" && (
+        <p role="status" className="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900 ring-1 ring-amber-300">
+          <strong>Bu ürün sitede görünmüyor</strong> ({p.status === "draft" ? "taslak" : "arşivde"}). Yayınlamak için aşağıda{" "}
+          <strong>Durum</strong> alanını <strong>Yayında</strong> yapıp kaydedin.
+        </p>
+      )}
       <ProductForm key={p.id} p={p} />
     </>
   );
