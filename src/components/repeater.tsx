@@ -21,15 +21,17 @@ export function Repeater({ name, cols, initial, addLabel }: { name: string; cols
         {rows.map((r, i) => (
           <div key={i} className="flex gap-2">
             {cols.map((c) => (
+              // Genişlik sarmalayıcıda: .input her zaman %100'dür
+              <div key={c.key} className={c.width ? `shrink-0 ${c.width}` : "min-w-0 flex-1"}>
               <input
-                key={c.key}
                 value={r[c.key]}
                 placeholder={c.label}
                 aria-label={c.label}
                 inputMode={c.type === "money" ? "decimal" : undefined}
                 onChange={(e) => setRows((rs) => rs.map((x, k) => (k === i ? { ...x, [c.key]: e.target.value } : x)))}
-                className={`input ${c.width ?? "flex-1"}`}
+                className="input"
               />
+              </div>
             ))}
             <button type="button" onClick={() => setRows((rs) => rs.filter((_, k) => k !== i))} className="px-2 text-red-700" aria-label="Satırı sil">✕</button>
           </div>

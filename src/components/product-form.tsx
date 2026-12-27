@@ -63,7 +63,7 @@ export function ProductForm({ p }: { p?: Product }) {
           <Repeater
             name="specs"
             initial={p?.specs ?? []}
-            cols={[{ key: "label", label: "Özellik", width: "w-40 sm:w-52" }, { key: "value", label: "Değer" }]}
+            cols={[{ key: "label", label: "Özellik" }, { key: "value", label: "Değer (ops.)", width: "w-28 sm:w-52" }]}
             addLabel="+ Özellik ekle"
           />
         </section>
