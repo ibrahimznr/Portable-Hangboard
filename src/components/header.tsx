@@ -31,9 +31,9 @@ export async function Header() {
           <Link href="/" className="leading-none">
             <Logo name={s.store_name} src={s.logo} className="text-2xl" />
           </Link>
-          <nav className="ml-8 hidden gap-6 text-sm font-medium text-ink lg:flex xl:ml-12 xl:gap-8">
+          <nav className="ml-8 hidden gap-6 text-sm font-medium lg:flex xl:ml-12 xl:gap-8">
             {NAV.map((n) => (
-              <Link key={n.href} href={n.href} className="hover:text-accent-600">
+              <Link key={n.href} href={n.href} className="hover:text-hero-link">
                 {n.label}
               </Link>
             ))}
@@ -41,7 +41,7 @@ export async function Header() {
           <div className="ml-auto flex items-center gap-2">
             <Link
               href={user ? "/account" : "/account/login"}
-              className="hidden rounded-full px-3 py-2 text-sm font-medium text-ink hover:text-accent-600 lg:block"
+              className="hidden rounded-full px-3 py-2 text-sm font-medium hover:text-hero-link lg:block"
             >
               {user ? "My account" : "Log in"}
             </Link>

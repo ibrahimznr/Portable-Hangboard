@@ -12,7 +12,7 @@ export function seedIfEmpty(db: DatabaseSync) {
   const setting = db.prepare("INSERT INTO settings (key, value) VALUES (?, ?)");
   for (const [k, v] of Object.entries({
     store_name: "cruxready",
-    announcement: "Founding batch pre-order — only a handful of hand-finished units.",
+    announcement: "",
     topbar_shipping: "Free Shipping to the US & Canada",
     topbar_guarantee: "30-Day Money Back Guarantee",
     topbar_email: "help@example.com",

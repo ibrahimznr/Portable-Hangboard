@@ -35,22 +35,22 @@ export default function Home() {
   return (
     <>
       {/* -mt-16: zemin ve ip, saydam üst menünün (h-16) arkasına uzanır */}
-      <section className="-mt-16 overflow-hidden bg-mist-200 pt-16">
+      <section className="-mt-16 overflow-hidden bg-hero pt-16 text-hero-ink">
         <div className="mx-auto grid max-w-6xl items-center gap-x-8 px-4 md:grid-cols-2">
           <div className="pt-12 pb-4 md:py-16">
             <h1 className="font-display text-[clamp(3rem,5.3vw,4.75rem)] leading-[0.98] font-semibold tracking-[-0.04em] [font-stretch:112%]">
               {s.hero_title}
             </h1>
-            <p className="mt-7 max-w-[30em] text-lg leading-normal text-slate-ui lg:text-xl">{s.hero_subtitle}</p>
+            <p className="mt-7 max-w-[30em] text-lg leading-normal text-hero-muted lg:text-xl">{s.hero_subtitle}</p>
             <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-3">
               {hero && (
-                <Link href={`/products/${hero.slug}`} className="btn btn-primary min-h-14 !px-8 !text-base">
+                <Link href={`/products/${hero.slug}`} className="btn min-h-14 bg-hero-btn text-hero-btn-ink hover:brightness-85 !px-8 !text-base">
                   Pre-order from {money(hero.price_cents)}
                 </Link>
               )}
-              <Link href="/#use" className="py-3 font-semibold underline decoration-2 underline-offset-[6px] hover:text-accent-600">See how it works</Link>
+              <Link href="/#use" className="py-3 font-semibold underline decoration-2 underline-offset-[6px] hover:text-hero-link">See how it works</Link>
             </div>
-            {s.topbar_guarantee && <p className="mt-7 text-slate-ui">{s.topbar_guarantee}</p>}
+            {s.topbar_guarantee && <p className="mt-7 text-hero-muted">{s.topbar_guarantee}</p>}
           </div>
           {/* Telefonda ip metnin altında başladığı için üst ucu yumuşatılır */}
           <div className="flex justify-center max-md:[mask-image:linear-gradient(to_bottom,transparent,black_18%)] md:-mt-16 md:self-start">

@@ -1,22 +1,27 @@
 import { saveSettings } from "@/app/admin/actions";
 import { PageTitle, Saved } from "@/components/admin-ui";
+import { BackgroundPicker } from "@/components/background-picker";
 import { HeroUploader } from "@/components/hero-uploader";
 import { LogoUploader } from "@/components/logo-uploader";
 import { parseHeroImage } from "@/lib/hero-image";
 import { settings } from "@/lib/store";
 import { stripeEnabled } from "@/lib/stripe";
+import { cleanHex, DEFAULT_BG } from "@/lib/theme";
 
 export const metadata = { title: "Ayarlar" };
 
 export default async function SettingsPage({ searchParams }: PageProps<"/admin/settings">) {
   const s = settings();
+  const bg = cleanHex(s.bg_color) ?? DEFAULT_BG;
+  const heroSrc = parseHeroImage(s.hero_image)?.src;
   const usd = (c: string) => (c ? (Number(c) / 100).toFixed(2) : "");
   return (
     <div className="max-w-2xl">
       <PageTitle>Ayarlar</PageTitle>
       <Saved show={!!(await searchParams).saved} />
       <LogoUploader name={s.store_name} src={s.logo} />
-      <HeroUploader src={parseHeroImage(s.hero_image)?.src} />
+      <BackgroundPicker saved={bg} name={s.store_name} logo={s.logo} title={s.hero_title} image={heroSrc ?? "/images/hero-block.webp"} />
+      <HeroUploader src={heroSrc} background={bg} />
       <form action={saveSettings} className="card space-y-4 p-5">
         <label className="block"><span className="label">Mağaza / marka adı</span><input name="store_name" defaultValue={s.store_name} className="input" /></label>
         <fieldset className="space-y-3 rounded-xl border border-ink/10 p-4">

@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import { removeHeroImage, uploadHeroImage } from "@/app/admin/actions";
 
-export function HeroUploader({ src }: { src?: string }) {
+export function HeroUploader({ src, background }: { src?: string; background: string }) {
   const [state, action, pending] = useActionState(uploadHeroImage, undefined);
   return (
     <section className="card mb-6 space-y-4 p-5">
@@ -11,7 +11,7 @@ export function HeroUploader({ src }: { src?: string }) {
         <h2 className="font-semibold">Ana sayfa giriş görseli</h2>
         <p className="mt-1 text-xs text-ink/55">Başlığın yanındaki büyük ürün görseli. Beyaz ya da tek renk zemin yüklerken otomatik şeffaf yapılır.</p>
       </div>
-      <div className="flex justify-center rounded-lg bg-mist-200 px-4">
+      <div style={{ background }} className="flex justify-center rounded-lg px-4">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={src ?? "/images/hero-block.webp"} alt="Şu anki giriş görseli" className="h-64 w-auto max-w-full object-contain" />
       </div>

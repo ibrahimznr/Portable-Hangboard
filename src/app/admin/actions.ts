@@ -13,6 +13,7 @@ import { get, run, UPLOAD_DIR } from "@/lib/db";
 import { centsFromInput, slugify } from "@/lib/format";
 import { parseHeroImage } from "@/lib/hero-image";
 import { createInvoiceFor } from "@/lib/invoices";
+import { cleanHex } from "@/lib/theme";
 import { ORDER_STATUSES, type OrderStatus, type ProductOption, type Spec } from "@/lib/types";
 
 const str = (fd: FormData, k: string, max = 5000) => String(fd.get(k) ?? "").trim().slice(0, max);
@@ -78,6 +79,16 @@ export async function uploadLogo(_: LogoState, fd: FormData): Promise<LogoState>
 export async function removeLogo() {
   await requireAdmin();
   await setLogo("");
+}
+
+// ---------- Arka plan rengi ----------
+export async function saveBackground(_: LogoState, fd: FormData): Promise<LogoState> {
+  await requireAdmin();
+  const color = cleanHex(str(fd, "color", 10));
+  if (!color) return { error: "Geçerli bir renk seçin." };
+  run("INSERT INTO settings (key, value) VALUES ('bg_color', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value", color);
+  revalidatePath("/", "layout");
+  return { ok: "Renk kaydedildi, sitede görünüyor." };
 }
 
 // ---------- Ana sayfa giriş görseli ----------

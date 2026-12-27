@@ -9,7 +9,7 @@ export function HeaderShell({ children }: { children: React.ReactNode }) {
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    // Üstteki siyah çubuk ve duyuru kayıp menü tepeye yapışınca zemin gelir
+    // Üstteki siyah çubuk kayıp menü tepeye yapışınca zemin gelir
     const onScroll = () => setScrolled(window.scrollY > 40);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -17,7 +17,7 @@ export function HeaderShell({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <header className={`sticky top-0 z-30 border-b transition-colors ${home && !scrolled ? "border-white/40 bg-transparent" : "border-ink/10 bg-mist-200/95 backdrop-blur"}`}>
+    <header className={`sticky top-0 z-30 border-b text-hero-ink transition-colors ${home && !scrolled ? "border-white/40 bg-transparent" : "border-hero-ink/10 bg-hero/95 backdrop-blur"}`}>
       {children}
     </header>
   );
