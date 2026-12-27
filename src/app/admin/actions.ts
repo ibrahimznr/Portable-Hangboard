@@ -276,17 +276,23 @@ const SETTING_KEYS = [
   "topbar_shipping", "topbar_guarantee", "topbar_email",
 ] as const;
 
-export async function saveSettings(fd: FormData) {
+/** Yalnız formda bulunan ayarları yazar (her adım kendi alanlarını gönderir). */
+export async function saveSettings(_: LogoState, fd: FormData): Promise<LogoState> {
   await requireAdmin();
+  const values: [string, string][] = [];
   for (const k of SETTING_KEYS) {
+    if (!fd.has(k)) continue;
     let v = str(fd, k, 2000);
+    if (k === "store_name" && !v) return { error: "Mağaza adı boş olamaz." };
     if (k === "shipping_flat_cents" || k === "free_shipping_over_cents") {
       const c = centsFromInput(v);
+      if (v && c == null) return { error: "Kargo tutarını 15 ya da 15.00 biçiminde yazın." };
       v = c == null ? (k === "shipping_flat_cents" ? "0" : "") : String(c);
     }
     if (k === "ga_id") v = cleanGaId(v);
-    run("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value", k, v);
+    values.push([k, v]);
   }
+  for (const [k, v] of values) run("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value", k, v);
   revalidatePath("/", "layout");
-  redirect("/admin/settings?saved=1");
+  return { ok: "Kaydedildi, sitede görünüyor." };
 }

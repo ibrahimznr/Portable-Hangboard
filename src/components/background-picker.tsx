@@ -1,7 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
-import { saveBackground } from "@/app/admin/actions";
+import { useEffect, useRef, useState } from "react";
 import { cleanHex, contrast, DEFAULT_BG, themeVars } from "@/lib/theme";
 import { Logo } from "./logo";
 
@@ -37,13 +36,18 @@ function row(h: number) {
 export function BackgroundPicker({ saved, name, logo, title, image }: { saved: string; name: string; logo?: string; title: string; image: string }) {
   const [color, setColor] = useState(saved);
   const [text, setText] = useState(saved);
-  const [state, action, pending] = useActionState(saveBackground, undefined);
+  const field = useRef<HTMLInputElement>(null);
+  // Gizli alanın değeri kodla değişir; formu saran SettingsWizard değişikliği bu olayla görür
+  useEffect(() => {
+    field.current?.dispatchEvent(new Event("input", { bubbles: true }));
+  }, [color]);
   const pick = (c: string) => { setColor(c); setText(c); };
   const badText = cleanHex(text) == null;
   const v = themeVars(color);
 
   return (
-    <section className="card mb-6 space-y-5 p-5">
+    <div className="space-y-5">
+      <input ref={field} type="hidden" name="color" value={color} />
       <div>
         <h2 className="font-semibold">Arka plan rengi</h2>
         <p className="mt-1 text-xs text-ink/55">Ana sayfa girişinin ve üst menünün zemini. Yazı ve buton renkleri okunacak şekilde, sayfanın kalanı da bu rengin açık tonuna kendiliğinden ayarlanır.</p>
@@ -98,23 +102,19 @@ export function BackgroundPicker({ saved, name, logo, title, image }: { saved: s
           <input
             value={text}
             onChange={(e) => { setText(e.target.value); const c = cleanHex(e.target.value); if (c) setColor(c); }}
+            required
+            pattern="#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6})"
+            title="#dde3e5 biçiminde renk kodu"
             maxLength={7}
             spellCheck={false}
             aria-invalid={badText}
             className="input !w-28"
           />
         </label>
-        <form action={action}>
-          <input type="hidden" name="color" value={color} />
-          <button className="btn btn-primary" disabled={pending || badText}>{pending ? "Kaydediliyor…" : "Rengi kaydet"}</button>
-        </form>
         {color !== DEFAULT_BG && <button type="button" onClick={() => pick(DEFAULT_BG)} className="py-3 text-sm font-semibold underline">Varsayılan rengi seç</button>}
       </div>
       {badText && <p role="alert" className="text-sm text-red-700">Renk kodu #dde3e5 biçiminde olmalı.</p>}
       {logo && contrast(color, "#ffffff") > 3 && <p className="text-sm text-amber-800">Bu zemin koyu. Logonuzun üstünde okunup okunmadığını önizlemede kontrol edin; gerekirse açık renkli bir logo yükleyin.</p>}
-      {state?.error && <p role="alert" className="text-sm text-red-700">{state.error}</p>}
-      {state?.ok && color === saved && <p role="status" className="text-sm text-emerald-700">{state.ok}</p>}
-      {color !== saved && !pending && <p className="text-sm text-ink/60">Seçiminiz henüz kaydedilmedi; sitede eski renk görünüyor.</p>}
-    </section>
+    </div>
   );
 }
