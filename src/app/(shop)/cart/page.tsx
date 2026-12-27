@@ -31,8 +31,8 @@ function CartInner() {
           <ul className="mt-8 divide-y divide-ink/10 border-y border-ink/10">
             {lines.map((l) => (
               <li key={l.productId + l.optionLabel} className="flex gap-4 py-5">
-                <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-mist-100">
-                  {l.image && <Image src={l.image} alt="" fill className="object-cover" sizes="80px" unoptimized={l.image.endsWith(".svg")} />}
+                <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl">
+                  {l.image && <Image src={l.image} alt="" fill className="object-contain" sizes="80px" unoptimized={l.image.endsWith(".svg")} />}
                 </div>
                 <div className="flex-1">
                   <Link href={`/products/${l.slug}`} className="font-semibold hover:underline">{l.name}</Link>

@@ -43,7 +43,7 @@ export function ProductForm({ p }: { p?: Product }) {
 
         <section className="card space-y-3 p-5">
           <h2 className="font-semibold">Görseller</h2>
-          <ImageUploader name="images" initial={p?.images ?? []} />
+          <ImageUploader name="images" initial={p?.images ?? []} cutout />
         </section>
 
         <section className="card space-y-3 p-5">
@@ -58,7 +58,8 @@ export function ProductForm({ p }: { p?: Product }) {
         </section>
 
         <section className="card space-y-3 p-5">
-          <h2 className="font-semibold">Teknik özellikler</h2>
+          <h2 className="font-semibold">Özellikler</h2>
+          <p className="text-xs text-ink/55">Ürün sayfasında ✓ işaretli liste olarak görünür. Yalnız &quot;Özellik&quot; alanını doldurmanız yeterli; değer yazarsanız &quot;Özellik: değer&quot; olur.</p>
           <Repeater
             name="specs"
             initial={p?.specs ?? []}

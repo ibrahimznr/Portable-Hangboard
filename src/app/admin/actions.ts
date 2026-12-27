@@ -21,16 +21,35 @@ const str = (fd: FormData, k: string, max = 5000) => String(fd.get(k) ?? "").tri
 // ---------- Görsel yükleme ----------
 const IMG: Record<string, string> = { "image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp", "image/avif": ".avif" };
 
-export async function uploadImage(fd: FormData): Promise<{ url?: string; error?: string }> {
+export async function uploadImage(fd: FormData): Promise<{ url?: string; error?: string; note?: string }> {
   await requireAdmin();
   const file = fd.get("file");
   if (!(file instanceof File) || file.size === 0) return { error: "Dosya seçilmedi" };
   if (!IMG[file.type]) return { error: "Yalnız JPG, PNG, WEBP veya AVIF" };
   if (file.size > 8 * 1024 * 1024) return { error: "En fazla 8 MB" };
-  const name = crypto.randomBytes(10).toString("hex") + IMG[file.type];
+  let data: Buffer = Buffer.from(await file.arrayBuffer());
+  let ext = IMG[file.type];
+  let note: string | undefined;
+  if (fd.get("cutout") === "on") {
+    try {
+      const cut = await cutoutProduct(data, { keepFrame: true });
+      if (cut.removed) {
+        data = cut.data;
+        ext = ".webp";
+      }
+    } catch (e) {
+      // Kullanım/ortam fotoğraflarında zemin tek renk değildir; fotoğraf olduğu gibi kalır
+      if (!(e instanceof CutoutError)) {
+        console.error("Ürün görseli işlenemedi", e);
+        return { error: "Bu dosya görsel olarak açılamadı" };
+      }
+      note = "zemini tek renk olmadığı için olduğu gibi yüklendi";
+    }
+  }
+  const name = crypto.randomBytes(10).toString("hex") + ext;
   await fs.mkdir(UPLOAD_DIR, { recursive: true });
-  await fs.writeFile(path.join(UPLOAD_DIR, name), Buffer.from(await file.arrayBuffer()));
-  return { url: `/uploads/${name}` };
+  await fs.writeFile(path.join(UPLOAD_DIR, name), data);
+  return { url: `/uploads/${name}`, note };
 }
 
 // ---------- Logo ----------

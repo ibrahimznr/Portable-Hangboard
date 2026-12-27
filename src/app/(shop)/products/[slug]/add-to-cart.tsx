@@ -8,7 +8,8 @@ import type { ProductOption } from "@/lib/types";
 
 type P = { id: number; slug: string; name: string; price: number; options: ProductOption[]; image: string };
 
-export function AddToCart({ product, soldOut }: { product: P; soldOut: boolean }) {
+/** Fiyat (seçeneğe göre değişir), seçenekler, özellikler (children), adet ve sepete ekle düğmesi */
+export function AddToCart({ product, compareAt, soldOut, children }: { product: P; compareAt: number | null; soldOut: boolean; children?: React.ReactNode }) {
   const { add } = useCart();
   const [opt, setOpt] = useState(product.options[0]?.label ?? "");
   const [qty, setQty] = useState(1);
@@ -17,44 +18,55 @@ export function AddToCart({ product, soldOut }: { product: P; soldOut: boolean }
   const unit = product.price + delta;
 
   return (
-    <div className="mt-6 space-y-5">
+    <div className="mt-6 space-y-6">
+      <div className="flex items-baseline gap-3">
+        <span className="text-4xl font-bold tracking-tight">{money(unit)}</span>
+        {compareAt != null && compareAt > product.price && (
+          <s className="text-xl text-hero-ink/60"><span className="sr-only">Regular price </span>{money(compareAt + delta)}</s>
+        )}
+      </div>
+
       {product.options.length > 0 && (
         <fieldset>
-          <legend className="label">Finish</legend>
-          <div className="flex flex-wrap gap-2">
+          <legend className="sr-only">Options</legend>
+          <div className="grid gap-3 sm:grid-cols-2">
             {product.options.map((o) => (
               <label
                 key={o.label}
-                className={`cursor-pointer rounded-lg border px-4 py-2 text-sm font-medium transition ${opt === o.label ? "border-ink bg-ink text-white" : "border-ink/20 bg-white hover:border-ink"}`}
+                className={`cursor-pointer rounded-xl border-2 p-4 transition has-focus-visible:outline-2 has-focus-visible:outline-offset-2 ${opt === o.label ? "border-hero-btn bg-hero-btn/10" : "border-hero-ink/20 hover:border-hero-ink/50"}`}
               >
                 <input type="radio" name="opt" className="sr-only" checked={opt === o.label} onChange={() => setOpt(o.label)} />
-                {o.label}
-                {o.priceDeltaCents ? ` (+${money(o.priceDeltaCents)})` : ""}
+                <span className="block font-semibold">{o.label}</span>
+                <span className="mt-0.5 block text-sm text-hero-ink/75">{money(product.price + (o.priceDeltaCents ?? 0))}</span>
               </label>
             ))}
           </div>
         </fieldset>
       )}
-      <div className="flex items-center gap-3">
-        <div className="flex items-center rounded-lg border border-ink/20 bg-white">
-          <button className="px-4 py-3 text-lg" onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="Decrease">−</button>
-          <span className="w-6 text-center font-semibold">{qty}</span>
-          <button className="px-4 py-3 text-lg" onClick={() => setQty((q) => Math.min(10, q + 1))} aria-label="Increase">+</button>
+
+      {children}
+
+      <div className="flex items-stretch gap-3">
+        <div className="flex items-center rounded-lg border border-hero-ink/25">
+          <button type="button" className="cursor-pointer px-4 py-3 text-lg disabled:opacity-40" disabled={qty <= 1} onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="Decrease">−</button>
+          <span className="w-6 text-center font-semibold" aria-live="polite">{qty}</span>
+          <button type="button" className="cursor-pointer px-4 py-3 text-lg disabled:opacity-40" disabled={qty >= 10} onClick={() => setQty((q) => Math.min(10, q + 1))} aria-label="Increase">+</button>
         </div>
         <button
-          className="btn btn-primary flex-1"
+          type="button"
+          className="btn min-h-14 flex-1 cursor-pointer bg-hero-btn !text-base text-hero-btn-ink hover:brightness-85"
           disabled={soldOut}
           onClick={() => {
             add({ productId: product.id, slug: product.slug, name: product.name, optionLabel: opt, unitPriceCents: unit, qty, image: product.image });
             setAdded(true);
           }}
         >
-          {soldOut ? "Sold out" : `Add to cart · ${money(unit * qty)}`}
+          {soldOut ? "Sold out" : "Add to Cart"}
         </button>
       </div>
       {added && (
-        <p className="text-sm text-emerald-700">
-          Added to your cart. <Link href="/cart" className="font-semibold underline">View cart & check out →</Link>
+        <p role="status" className="text-sm">
+          ✓ Added to your cart. <Link href="/cart" className="font-semibold underline">View cart & check out →</Link>
         </p>
       )}
     </div>

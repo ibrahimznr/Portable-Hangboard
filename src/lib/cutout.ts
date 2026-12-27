@@ -13,8 +13,9 @@ export class CutoutError extends Error {}
  * Ürün fotoğrafını giriş alanı için hazırlar: görsel zaten şeffafsa zemine dokunmaz; değilse tek renk
  * (beyaz vb.) zemini şeffaf yapar. Zemin tek renk değilse CutoutError fırlatır.
  * Sonuç ürüne göre kırpılır; ürün/ip üst kenara değiyorsa orada boşluk bırakılmaz (menünün arkasına uzanır).
+ * keepFrame: ürün galerisi için; fotoğrafın çerçevesi olduğu gibi kalır.
  */
-export async function cutoutProduct(input: Buffer): Promise<Cutout> {
+export async function cutoutProduct(input: Buffer, { keepFrame = false } = {}): Promise<Cutout> {
   const { data, info } = await sharp(input, { limitInputPixels: 60_000_000 })
     .rotate()
     .resize(MAX_SIDE, MAX_SIDE, { fit: "inside", withoutEnlargement: true })
@@ -40,6 +41,11 @@ export async function cutoutProduct(input: Buffer): Promise<Cutout> {
         if (y > y1) y1 = y;
       }
   if (x1 - x0 < 40 || y1 - y0 < 40) throw new CutoutError("Zemin temizlenince görselde ürün kalmadı. Ürünü zeminden daha belirgin bir fotoğraf deneyin.");
+
+  if (keepFrame) {
+    const full = await sharp(data, { raw: { width: w, height: h, channels: 4 } }).webp({ quality: 90 }).toBuffer();
+    return { data: full, width: w, height: h, removed };
+  }
 
   const cw = x1 - x0 + 1, ch = y1 - y0 + 1;
   const top = y0 <= 2 ? 0 : Math.round(ch * 0.18); // üst kenara değmeyen ürün menünün altından başlasın

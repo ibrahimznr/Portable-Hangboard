@@ -86,9 +86,9 @@ export default function Home() {
             const left = p.preorder_limit != null ? Math.max(0, p.preorder_limit - reservedQty(p.id)) : null;
             return (
               <Link key={p.id} href={`/products/${p.slug}`} className="card group overflow-hidden transition hover:shadow-lg">
-                <div className="relative aspect-square bg-mist-100">
+                <div className="relative aspect-square">
                   {p.images[0] && (
-                    <Image src={p.images[0]} alt={p.name} fill className="object-cover transition group-hover:scale-[1.02]" sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" unoptimized={p.images[0].endsWith(".svg")} />
+                    <Image src={p.images[0]} alt={p.name} fill className="object-contain transition group-hover:scale-[1.02]" sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" unoptimized={p.images[0].endsWith(".svg")} />
                   )}
                 </div>
                 <div className="p-5">
