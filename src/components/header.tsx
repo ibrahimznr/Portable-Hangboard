@@ -4,6 +4,7 @@ import { settings } from "@/lib/store";
 import { CartButton } from "./cart-button";
 import { Logo } from "./logo";
 import { MobileNav } from "./mobile-nav";
+import { TopBar } from "./top-bar";
 
 const NAV = [
   { href: "/#product", label: "Shop" },
@@ -17,8 +18,9 @@ export async function Header() {
   const user = await currentUser();
   return (
     <>
+      <TopBar shipping={s.topbar_shipping} guarantee={s.topbar_guarantee} email={s.topbar_email} />
       {s.announcement && (
-        <div className="bg-ink px-4 py-2 text-center text-xs font-medium tracking-wide text-white sm:text-sm">
+        <div className="bg-wood-200 px-4 py-1.5 text-center text-xs font-medium text-wood-800 sm:text-sm">
           {s.announcement}
         </div>
       )}

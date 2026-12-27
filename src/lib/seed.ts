@@ -13,6 +13,9 @@ export function seedIfEmpty(db: DatabaseSync) {
   for (const [k, v] of Object.entries({
     store_name: "cruxready",
     announcement: "Founding batch pre-order — only a handful of hand-finished units.",
+    topbar_shipping: "Free Shipping to the US & Canada",
+    topbar_guarantee: "30-Day Money Back Guarantee",
+    topbar_email: "help@example.com",
     shipping_flat_cents: "1500",
     free_shipping_over_cents: "",
     contact_email: "support@example.com",

@@ -16,7 +16,14 @@ export default async function SettingsPage({ searchParams }: PageProps<"/admin/s
       <LogoUploader name={s.store_name} src={s.logo} />
       <form action={saveSettings} className="card space-y-4 p-5">
         <label className="block"><span className="label">Mağaza / marka adı</span><input name="store_name" defaultValue={s.store_name} className="input" /></label>
-        <label className="block"><span className="label">Üst duyuru şeridi (boş = gizli)</span><input name="announcement" defaultValue={s.announcement} className="input" /></label>
+        <fieldset className="space-y-3 rounded-xl border border-ink/10 p-4">
+          <legend className="px-1 text-sm font-semibold">Üst siyah çubuk (boş bırakılan gizlenir)</legend>
+          <label className="block"><span className="label">Kargo bilgisi</span><input name="topbar_shipping" defaultValue={s.topbar_shipping} maxLength={60} className="input" /></label>
+          <label className="block"><span className="label">İade garantisi</span><input name="topbar_guarantee" defaultValue={s.topbar_guarantee} maxLength={60} className="input" /></label>
+          <label className="block"><span className="label">Yardım e-postası</span><input name="topbar_email" type="email" defaultValue={s.topbar_email} className="input" /></label>
+          <p className="text-xs text-ink/50">Bu metinler yalnız bilgi verir; kargo ücreti aşağıdaki kargo alanlarından hesaplanır.</p>
+        </fieldset>
+        <label className="block"><span className="label">Çubuğun altındaki duyuru şeridi (boş = gizli)</span><input name="announcement" defaultValue={s.announcement} className="input" /></label>
         <label className="block"><span className="label">Ana sayfa başlığı</span><input name="hero_title" defaultValue={s.hero_title} className="input" /></label>
         <label className="block"><span className="label">Ana sayfa alt metni</span><textarea name="hero_subtitle" rows={3} defaultValue={s.hero_subtitle} className="input" /></label>
         <label className="block"><span className="label">İletişim e-postası</span><input name="contact_email" type="email" defaultValue={s.contact_email} className="input" /></label>

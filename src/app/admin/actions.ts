@@ -226,6 +226,7 @@ export async function deleteTest(fd: FormData) {
 const SETTING_KEYS = [
   "store_name", "announcement", "hero_title", "hero_subtitle", "contact_email", "shipping_flat_cents", "free_shipping_over_cents",
   "invoice_seller_name", "invoice_address", "invoice_tax_id", "ga_id",
+  "topbar_shipping", "topbar_guarantee", "topbar_email",
 ] as const;
 
 export async function saveSettings(fd: FormData) {
