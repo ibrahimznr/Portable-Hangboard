@@ -7,6 +7,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { safeHttpsUrl } from "@/lib/carriers";
+import { cleanGaId } from "@/lib/consent";
 import { get, run, UPLOAD_DIR } from "@/lib/db";
 import { centsFromInput, slugify } from "@/lib/format";
 import { createInvoiceFor } from "@/lib/invoices";
@@ -224,7 +225,7 @@ export async function deleteTest(fd: FormData) {
 // ---------- Ayarlar ----------
 const SETTING_KEYS = [
   "store_name", "announcement", "hero_title", "hero_subtitle", "contact_email", "shipping_flat_cents", "free_shipping_over_cents",
-  "invoice_seller_name", "invoice_address", "invoice_tax_id",
+  "invoice_seller_name", "invoice_address", "invoice_tax_id", "ga_id",
 ] as const;
 
 export async function saveSettings(fd: FormData) {
@@ -235,6 +236,7 @@ export async function saveSettings(fd: FormData) {
       const c = centsFromInput(v);
       v = c == null ? (k === "shipping_flat_cents" ? "0" : "") : String(c);
     }
+    if (k === "ga_id") v = cleanGaId(v);
     run("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value", k, v);
   }
   revalidatePath("/", "layout");

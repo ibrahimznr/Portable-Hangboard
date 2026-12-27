@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { settings } from "@/lib/store";
+import { CookieSettingsButton } from "./cookie-consent";
 import { Logo } from "./logo";
 
 export function Footer() {
@@ -22,6 +23,7 @@ export function Footer() {
           <Link href="/legal/shipping-returns" className="hover:text-ink">Shipping & returns</Link>
           <Link href="/legal/privacy" className="hover:text-ink">Privacy policy</Link>
           <Link href="/legal/safety" className="hover:text-ink">Safety & warnings</Link>
+          <CookieSettingsButton className="cursor-pointer text-left hover:text-ink" />
         </div>
       </div>
       <div className="border-t border-ink/5 py-4 text-center text-xs text-ink/50">

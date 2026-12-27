@@ -26,7 +26,8 @@ const PAGES: Record<string, { title: string; notes: string[] }> = {
       "What personal data is collected (name, email, address, phone, order history) and why.",
       "Payment data is handled by Stripe; card numbers never reach this site.",
       "Data retention, customer rights (e.g. CCPA/CPRA for California residents), contact for privacy requests.",
-      "Cookies: this site uses a session cookie for login and local storage for the cart.",
+      "Cookies: this site uses a session cookie for login, local storage for the cart and a cookie that remembers the cookie choice (180 days).",
+      "Google Analytics: loaded only after the visitor accepts; what is collected, retention, and how to withdraw consent (Cookie settings in the footer).",
     ],
   },
   safety: {

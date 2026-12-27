@@ -24,6 +24,10 @@ export default async function SettingsPage({ searchParams }: PageProps<"/admin/s
           <label className="block"><span className="label">Sabit kargo ücreti (USD)</span><input name="shipping_flat_cents" inputMode="decimal" defaultValue={usd(s.shipping_flat_cents)} className="input" /></label>
           <label className="block"><span className="label">Ücretsiz kargo alt sınırı (USD, boş = yok)</span><input name="free_shipping_over_cents" inputMode="decimal" defaultValue={usd(s.free_shipping_over_cents)} className="input" /></label>
         </div>
+        <div>
+          <label className="block"><span className="label">Google Analytics ölçüm kimliği (ops.)</span><input name="ga_id" defaultValue={s.ga_id} placeholder="G-XXXXXXXXXX" pattern="\s*[Gg]-[A-Za-z0-9]{4,20}\s*" title="G- ile başlayan ölçüm kimliği" className="input" /></label>
+          <p className="mt-1 text-xs text-ink/50">Boşsa analitik çalışmaz. Doluysa yalnız çerez mesajını kabul eden ziyaretçilerde yüklenir. Çift sayımı önlemek için Analytics&apos;te &quot;Gelişmiş ölçüm › tarayıcı geçmişi etkinliklerine dayalı sayfa değişiklikleri&quot; seçeneğini kapatın.</p>
+        </div>
         <fieldset className="space-y-4 border-t border-ink/10 pt-4">
           <legend className="float-left w-full font-semibold">Fatura bilgileri</legend>
           <p className="clear-both text-xs text-ink/55">Yeni kesilen faturalarda görünür; daha önce kesilenler değişmez.</p>
