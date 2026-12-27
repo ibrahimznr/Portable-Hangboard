@@ -53,6 +53,12 @@ export function settings(): Record<string, string> {
   return Object.fromEntries(rows.map((r) => [r.key, r.value]));
 }
 
+/** Ana sayfadaki "About" metni; ayarda boşsa genel metin kullanılır. */
+export function aboutText(s: Record<string, string>): string {
+  return s.about_text?.trim() ||
+    `${s.store_name} makes portable grip trainers for climbers. We design each block ourselves, machine it from a single piece of hardwood and finish it by hand in Türkiye.\n\nWe work in small batches sized to the pre-orders we receive, and every block is inspected before it ships.`;
+}
+
 export function shippingFor(subtotalCents: number): number {
   const s = settings();
   const flat = Number(s.shipping_flat_cents || 0);

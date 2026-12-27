@@ -20,6 +20,15 @@
   --font-display: var(--font-display-face), var(--font-inter), ui-sans-serif, sans-serif;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
 body {
   background: var(--color-mist-50);
   color: var(--color-ink);

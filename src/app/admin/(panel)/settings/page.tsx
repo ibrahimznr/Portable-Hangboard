@@ -4,7 +4,7 @@ import { HeroUploader } from "@/components/hero-uploader";
 import { LogoUploader } from "@/components/logo-uploader";
 import { SettingsWizard } from "@/components/settings-wizard";
 import { parseHeroImage } from "@/lib/hero-image";
-import { settings } from "@/lib/store";
+import { aboutText, settings } from "@/lib/store";
 import { stripeEnabled } from "@/lib/stripe";
 import { cleanHex, DEFAULT_BG } from "@/lib/theme";
 
@@ -29,6 +29,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/admin/s
         <h2 className="font-semibold">Ana sayfa metinleri</h2>
         <label className="block"><span className="label">Ana sayfa başlığı</span><input name="hero_title" defaultValue={s.hero_title} className="input" /></label>
         <label className="block"><span className="label">Ana sayfa alt metni</span><textarea name="hero_subtitle" rows={3} defaultValue={s.hero_subtitle} className="input" /></label>
+        <label className="block"><span className="label">&quot;About&quot; bölümü metni (boş = varsayılan metin)</span><textarea name="about_text" rows={6} maxLength={2000} defaultValue={aboutText(s)} className="input" /></label>
         <fieldset className="space-y-3 rounded-xl border border-ink/10 p-4">
           <legend className="px-1 text-sm font-semibold">Üst siyah çubuk (boş bırakılan gizlenir)</legend>
           <label className="block"><span className="label">Kargo bilgisi</span><input name="topbar_shipping" defaultValue={s.topbar_shipping} maxLength={60} className="input" /></label>

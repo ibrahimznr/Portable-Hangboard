@@ -24,7 +24,7 @@ function CartInner() {
       {lines.length === 0 ? (
         <div className="mt-10 text-center">
           <p className="text-ink/60">Your cart is empty.</p>
-          <Link href="/#product" className="btn btn-primary mt-6">Shop</Link>
+          <Link href="/#shop" className="btn btn-primary mt-6">Shop</Link>
         </div>
       ) : (
         <>

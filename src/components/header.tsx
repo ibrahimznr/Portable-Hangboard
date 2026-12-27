@@ -5,14 +5,18 @@ import { CartButton } from "./cart-button";
 import { HeaderShell } from "./header-shell";
 import { Logo } from "./logo";
 import { MobileNav } from "./mobile-nav";
+import { NavLinks } from "./nav-links";
 import { TopBar } from "./top-bar";
 
+// Sıra ana sayfadaki bölümlerin sırasıyla aynıdır
 const NAV = [
-  { href: "/#product", label: "Shop" },
-  { href: "/tests", label: "Durability tests" },
-  { href: "/faq", label: "FAQ" },
-  { href: "/order-status", label: "Order status" },
+  { id: "shop", label: "Shop" },
+  { id: "how-it-works", label: "How It Works" },
+  { id: "highlights", label: "Highlights" },
+  { id: "faq", label: "FAQ" },
+  { id: "about", label: "About" },
 ];
+const MOBILE_NAV = [...NAV.map((n) => ({ href: `/#${n.id}`, label: n.label })), { href: "/order-status", label: "Order status" }];
 
 export async function Header() {
   const s = settings();
@@ -27,17 +31,11 @@ export async function Header() {
       )}
       <HeaderShell>
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4">
-          <MobileNav nav={NAV} accountHref={user ? "/account" : "/account/login"} />
+          <MobileNav nav={MOBILE_NAV} accountHref={user ? "/account" : "/account/login"} />
           <Link href="/" className="leading-none">
             <Logo name={s.store_name} src={s.logo} className="text-2xl" />
           </Link>
-          <nav className="ml-8 hidden gap-6 text-sm font-medium lg:flex xl:ml-12 xl:gap-8">
-            {NAV.map((n) => (
-              <Link key={n.href} href={n.href} className="hover:text-hero-link">
-                {n.label}
-              </Link>
-            ))}
-          </nav>
+          <NavLinks nav={NAV} />
           <div className="ml-auto flex items-center gap-2">
             <Link
               href={user ? "/account" : "/account/login"}

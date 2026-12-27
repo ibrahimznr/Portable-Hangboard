@@ -271,7 +271,7 @@ export async function deleteTest(fd: FormData) {
 
 // ---------- Ayarlar ----------
 const SETTING_KEYS = [
-  "store_name", "announcement", "hero_title", "hero_subtitle", "contact_email", "shipping_flat_cents", "free_shipping_over_cents",
+  "store_name", "announcement", "hero_title", "hero_subtitle", "about_text", "contact_email", "shipping_flat_cents", "free_shipping_over_cents",
   "invoice_seller_name", "invoice_address", "invoice_tax_id", "ga_id",
   "topbar_shipping", "topbar_guarantee", "topbar_email",
 ] as const;

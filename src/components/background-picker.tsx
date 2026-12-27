@@ -1,17 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { cleanHex, contrast, DEFAULT_BG, themeVars } from "@/lib/theme";
+import { cleanHex, contrast, DEFAULT_BG, hsl, themeVars } from "@/lib/theme";
 import { Logo } from "./logo";
-
-function hsl(h: number, s: number, l: number) {
-  const a = (s / 100) * Math.min(l / 100, 1 - l / 100);
-  const f = (n: number) => {
-    const k = (n + h / 30) % 12;
-    return Math.round(255 * (l / 100 - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, "0");
-  };
-  return `#${f(0)}${f(8)}${f(4)}`;
-}
 
 // Açıktan koyuya tonlar; açık uçta doygunluk düşük ki zemin göz yormasın
 const TONES = [[45, 95], [45, 90], [50, 82], [55, 70], [65, 55], [60, 40], [55, 27], [45, 15]];
@@ -50,7 +41,7 @@ export function BackgroundPicker({ saved, name, logo, title, image }: { saved: s
       <input ref={field} type="hidden" name="color" value={color} />
       <div>
         <h2 className="font-semibold">Arka plan rengi</h2>
-        <p className="mt-1 text-xs text-ink/55">Ana sayfa girişinin ve üst menünün zemini. Yazı ve buton renkleri okunacak şekilde, sayfanın kalanı da bu rengin açık tonuna kendiliğinden ayarlanır.</p>
+        <p className="mt-1 text-xs text-ink/55">Ana sayfa girişinin ve üst menünün zemini. Yazılar okunacak, butonlar aynı rengin koyu ya da açık tonu olacak şekilde, sayfanın kalanı da bu rengin açık tonuna kendiliğinden ayarlanır.</p>
       </div>
 
       <div style={v as React.CSSProperties} className="overflow-hidden rounded-lg border border-ink/10 bg-hero text-hero-ink" aria-label="Önizleme">

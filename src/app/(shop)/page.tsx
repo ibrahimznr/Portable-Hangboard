@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { money } from "@/lib/format";
 import { parseHeroImage } from "@/lib/hero-image";
-import { activeProducts, publishedFaqs, publishedTests, reservedQty, settings } from "@/lib/store";
+import { aboutText, activeProducts, publishedFaqs, publishedTests, reservedQty, settings } from "@/lib/store";
 
 const FEATURES = [
   { t: "One solid block", d: "CNC-machined from a single piece of kiln-dried hardwood. No glue lines, no screws." },
@@ -48,7 +48,7 @@ export default function Home() {
                   Pre-order from {money(hero.price_cents)}
                 </Link>
               )}
-              <Link href="/#use" className="py-3 font-semibold underline decoration-2 underline-offset-[6px] hover:text-hero-link">See how it works</Link>
+              <Link href="/#how-it-works" className="py-3 font-semibold underline decoration-2 underline-offset-[6px] hover:text-hero-link">See how it works</Link>
             </div>
             {s.topbar_guarantee && <p className="mt-7 text-hero-muted">{s.topbar_guarantee}</p>}
           </div>
@@ -79,19 +79,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="border-y border-ink/10 bg-white">
-        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-14 sm:grid-cols-2 lg:grid-cols-4">
-          {FEATURES.map((f) => (
-            <div key={f.t}>
-              <div className="h-1 w-10 rounded bg-accent-400" />
-              <h3 className="mt-4 font-display text-lg font-semibold">{f.t}</h3>
-              <p className="mt-2 text-sm text-ink/65">{f.d}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section id="product" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-20">
+      <section id="shop" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-20">
         <h2 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">Shop</h2>
         <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {products.map((p) => {
@@ -121,9 +109,11 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="use" className="scroll-mt-16 bg-ink text-white">
+      <div id="how-it-works" className="scroll-mt-16">
+      <section className="bg-ink text-white">
         <div className="mx-auto max-w-6xl px-4 py-20">
-          <h2 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">Three ways to train</h2>
+          <h2 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">How It Works</h2>
+          <p className="mt-3 text-white/65">Three ways to train with one block.</p>
           <div className="mt-10 grid gap-6 md:grid-cols-3">
             {USES.map((u, i) => (
               <div key={u.t} className="rounded-2xl border border-white/10 p-6">
@@ -135,10 +125,35 @@ export default function Home() {
           </div>
         </div>
       </section>
+      <section className="border-b border-ink/10 bg-white">
+        <div className="mx-auto max-w-6xl px-4 py-20">
+          <h3 className="font-display text-2xl font-bold tracking-tight">How the pre-order works</h3>
+          <ol className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {STEPS.map((st, i) => (
+              <li key={st.t}>
+                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-mist-200 font-bold text-accent-800">{i + 1}</div>
+                <h4 className="mt-4 font-semibold">{st.t}</h4>
+                <p className="mt-1 text-sm text-ink/60">{st.d}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+      </div>
 
-      <section className="mx-auto max-w-6xl px-4 py-20">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">Built to be loaded</h2>
+      <section id="highlights" className="mx-auto max-w-6xl scroll-mt-16 px-4 py-20">
+        <h2 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">Highlights</h2>
+        <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          {FEATURES.map((f) => (
+            <div key={f.t}>
+              <div className="h-1 w-10 rounded bg-accent-400" />
+              <h3 className="mt-4 font-display text-lg font-semibold">{f.t}</h3>
+              <p className="mt-2 text-sm text-ink/65">{f.d}</p>
+            </div>
+          ))}
+        </div>
+        <div className="mt-16 flex flex-wrap items-end justify-between gap-4">
+          <h3 className="font-display text-2xl font-bold tracking-tight">Built to be loaded</h3>
           <Link href="/tests" className="text-sm font-semibold underline underline-offset-4">All test results →</Link>
         </div>
         {tests.length ? (
@@ -146,7 +161,7 @@ export default function Home() {
             {tests.map((t) => (
               <div key={t.id} className="card p-6">
                 <div className="font-display text-2xl font-extrabold text-accent-600">{t.metric}</div>
-                <h3 className="mt-2 font-semibold">{t.title}</h3>
+                <h4 className="mt-2 font-semibold">{t.title}</h4>
                 <p className="mt-2 text-sm text-ink/60">{t.result}</p>
               </div>
             ))}
@@ -159,24 +174,9 @@ export default function Home() {
         )}
       </section>
 
-      <section className="border-y border-ink/10 bg-white">
-        <div className="mx-auto max-w-6xl px-4 py-20">
-          <h2 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">How the pre-order works</h2>
-          <ol className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {STEPS.map((st, i) => (
-              <li key={st.t}>
-                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-mist-200 font-bold text-accent-800">{i + 1}</div>
-                <h3 className="mt-4 font-semibold">{st.t}</h3>
-                <p className="mt-1 text-sm text-ink/60">{st.d}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      {faqs.length > 0 && (
-        <section className="mx-auto max-w-3xl px-4 py-20">
-          <h2 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">Questions</h2>
+      <section id="faq" className="scroll-mt-16 border-y border-ink/10 bg-white">
+          <div className="mx-auto max-w-3xl px-4 py-20">
+          <h2 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">FAQ</h2>
           <div className="mt-8 divide-y divide-ink/10 border-y border-ink/10">
             {faqs.map((f) => (
               <details key={f.id} className="group py-4">
@@ -189,8 +189,18 @@ export default function Home() {
             ))}
           </div>
           <Link href="/faq" className="mt-6 inline-block text-sm font-semibold underline underline-offset-4">All questions →</Link>
+        </div>
         </section>
-      )}
+
+      <section id="about" className="mx-auto max-w-3xl scroll-mt-16 px-4 pt-20">
+        <h2 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">About</h2>
+        <div className="prose-plain mt-6 text-lg text-ink/75">
+          {aboutText(s).split(/\n{2,}/).map((para, i) => (
+            <p key={i} className="whitespace-pre-line">{para}</p>
+          ))}
+        </div>
+        {s.contact_email && <a href={`mailto:${s.contact_email}`} className="mt-6 inline-block font-semibold underline underline-offset-4">{s.contact_email}</a>}
+      </section>
     </>
   );
 }

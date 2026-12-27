@@ -25,7 +25,7 @@ export default async function AccountPage() {
       </div>
       <h2 className="mt-10 font-semibold">Your orders</h2>
       {orders.length === 0 ? (
-        <p className="mt-3 text-ink/60">No orders yet. <Link href="/#product" className="underline">Shop now</Link></p>
+        <p className="mt-3 text-ink/60">No orders yet. <Link href="/#shop" className="underline">Shop now</Link></p>
       ) : (
         <ul className="mt-3 divide-y divide-ink/10 border-y border-ink/10">
           {orders.map((o) => (
