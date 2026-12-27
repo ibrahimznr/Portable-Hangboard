@@ -14,7 +14,7 @@ export default async function CheckoutPage() {
   // Üyenin son siparişindeki adresi önceden doldur
   const last = user
     ? all<Record<string, string>>(
-        "SELECT name, phone, address1, address2, city, state, zip FROM orders WHERE user_id = ? ORDER BY id DESC LIMIT 1",
+        "SELECT name, phone, address1, address2, city, state, zip, country FROM orders WHERE user_id = ? ORDER BY id DESC LIMIT 1",
         user.id
       )[0]
     : undefined;

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useCart } from "@/components/cart";
 import { money } from "@/lib/format";
-import { US_STATES } from "@/lib/us-states";
+import { COUNTRIES, COUNTRY_CODES, isCountry, type CountryCode } from "@/lib/regions";
 import { placeOrder } from "./actions";
 
 type Props = {
@@ -17,10 +17,42 @@ type Props = {
   checksDisabled: boolean;
 };
 
+const HEADING = "font-display text-lg font-semibold";
+
+function Field({ label, ...props }: { label: string } & React.InputHTMLAttributes<HTMLInputElement>) {
+  return <input placeholder={label} aria-label={label} className="input" {...props} />;
+}
+
+/** Teslimat ve fatura adresi aynı alanları kullanır; fatura alanlarının adı "billing_" ile başlar. */
+function AddressFields({ prefix = "", section, required, value }: { prefix?: string; section: "shipping" | "billing"; required: boolean; value: (k: string) => string }) {
+  const [country, setCountry] = useState<CountryCode>(isCountry(value("country")) ? (value("country") as CountryCode) : "US");
+  const c = COUNTRIES[country];
+  const auto = (t: string) => `${section} ${t}`;
+  return (
+    <div className="space-y-3">
+      <Field label="Full name" name={`${prefix}name`} required={required} autoComplete={auto("name")} defaultValue={value("name")} />
+      <Field label="Address line 1" name={`${prefix}address1`} required={required} autoComplete={auto("address-line1")} defaultValue={value("address1")} />
+      <Field label="Address line 2 (optional)" name={`${prefix}address2`} autoComplete={auto("address-line2")} defaultValue={value("address2")} />
+      <select name={`${prefix}country`} aria-label="Country" autoComplete={auto("country")} value={country} onChange={(e) => setCountry(e.target.value as CountryCode)} className="input">
+        {COUNTRY_CODES.map((k) => <option key={k} value={k}>{COUNTRIES[k].name}</option>)}
+      </select>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Field label="City" name={`${prefix}city`} required={required} autoComplete={auto("address-level2")} defaultValue={value("city")} />
+        <select key={country} name={`${prefix}state`} aria-label={c.region} required={required} autoComplete={auto("address-level1")} defaultValue={c.regions.some((r) => r.code === value("state")) ? value("state") : ""} className="input">
+          <option value="">{c.region}</option>
+          {c.regions.map((r) => <option key={r.code} value={r.code}>{r.name}</option>)}
+        </select>
+      </div>
+      <Field label={c.postal} name={`${prefix}zip`} required={required} inputMode={country === "US" ? "numeric" : undefined} autoComplete={auto("postal-code")} defaultValue={value("zip")} />
+    </div>
+  );
+}
+
 export function CheckoutForm({ user, prefill, shippingFlatCents, freeOverCents, paymentsLive, checksDisabled }: Props) {
   const { lines, subtotalCents, ready } = useCart();
   const [error, setError] = useState<string | null>(null);
   const [createAccount, setCreateAccount] = useState(false);
+  const [sameBilling, setSameBilling] = useState(true);
   const [pending, start] = useTransition();
   const shipping = freeOverCents != null && subtotalCents >= freeOverCents ? 0 : shippingFlatCents;
 
@@ -47,125 +79,94 @@ export function CheckoutForm({ user, prefill, shippingFlatCents, freeOverCents, 
     });
   };
 
-  const v = (k: string) => prefill?.[k] ?? "";
-
   return (
-    <div className="mx-auto grid max-w-6xl gap-10 px-4 py-10 lg:grid-cols-[1fr_380px]">
-      <form onSubmit={onSubmit} className="space-y-8">
-        <h1 className="font-display text-3xl font-extrabold tracking-tight">Checkout</h1>
-
-        <section>
-          <h2 className="font-semibold">Contact</h2>
-          {user ? (
-            <p className="mt-2 text-sm text-ink/70">Ordering as <b>{user.email}</b></p>
-          ) : (
-            <>
-              <p className="mt-1 text-sm text-ink/60">
-                Have an account? <Link href="/account/login?next=/checkout" className="font-semibold underline">Log in</Link> — or continue as a guest.
-              </p>
-              <div className="mt-3">
-                <label className="label" htmlFor="email">Email</label>
-                <input id="email" name="email" type="email" required autoComplete="email" className="input" />
-              </div>
-            </>
-          )}
-        </section>
-
-        <section className="space-y-3">
-          <h2 className="font-semibold">Shipping address (United States)</h2>
-          <div>
-            <label className="label" htmlFor="name">Full name</label>
-            <input id="name" name="name" required={!checksDisabled} autoComplete="name" defaultValue={v("name") || user?.name} className="input" />
-          </div>
-          <div>
-            <label className="label" htmlFor="address1">Address</label>
-            <input id="address1" name="address1" required={!checksDisabled} autoComplete="address-line1" defaultValue={v("address1")} className="input" />
-          </div>
-          <div>
-            <label className="label" htmlFor="address2">Apartment, suite, etc. (optional)</label>
-            <input id="address2" name="address2" autoComplete="address-line2" defaultValue={v("address2")} className="input" />
-          </div>
-          <div className="grid gap-3 sm:grid-cols-3">
-            <div>
-              <label className="label" htmlFor="city">City</label>
-              <input id="city" name="city" required={!checksDisabled} autoComplete="address-level2" defaultValue={v("city")} className="input" />
-            </div>
-            <div>
-              <label className="label" htmlFor="state">State</label>
-              <select id="state" name="state" required={!checksDisabled} autoComplete="address-level1" defaultValue={v("state")} className="input">
-                <option value="">Select…</option>
-                {US_STATES.map((s) => <option key={s.code} value={s.code}>{s.name}</option>)}
-              </select>
-            </div>
-            <div>
-              <label className="label" htmlFor="zip">ZIP code</label>
-              <input id="zip" name="zip" required={!checksDisabled} inputMode="numeric" autoComplete="postal-code" defaultValue={v("zip")} className="input" />
-            </div>
-          </div>
-          <div>
-            <label className="label" htmlFor="phone">Phone (for the carrier, optional)</label>
-            <input id="phone" name="phone" type="tel" autoComplete="tel" defaultValue={v("phone")} className="input" />
-          </div>
-        </section>
-
-        {!user && (
-          <section className="rounded-xl bg-white p-4 ring-1 ring-ink/10">
-            <label className="flex items-center gap-2 text-sm font-medium">
-              <input type="checkbox" name="createAccount" checked={createAccount} onChange={(e) => setCreateAccount(e.target.checked)} />
-              Create an account to track all your orders (optional)
-            </label>
-            {createAccount && (
-              <div className="mt-3">
-                <label className="label" htmlFor="password">Password (min. 10 characters)</label>
-                <input id="password" name="password" type="password" minLength={10} required autoComplete="new-password" className="input" />
-              </div>
+    <div className="mx-auto max-w-4xl px-4 py-10">
+      <h1 className="font-display text-3xl font-bold tracking-tight">Checkout</h1>
+      <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_320px]">
+        <form onSubmit={onSubmit} className="space-y-7">
+          <p className="rounded-lg bg-mist-100 p-4 text-sm text-ink/80">
+            {user ? (
+              <>Ordering as <b>{user.email}</b></>
+            ) : (
+              <>Have an account? <Link href="/account/login?next=/checkout" className="font-medium text-accent-600 underline">Log in</Link> for faster checkout, or continue as a guest below.</>
             )}
+          </p>
+
+          <section className="space-y-3">
+            <h2 className={HEADING}>Contact</h2>
+            {!user && <Field label="Email" name="email" type="email" required autoComplete="email" />}
+            <Field label="Phone for delivery (optional)" name="phone" type="tel" autoComplete="tel" defaultValue={prefill?.phone} />
           </section>
-        )}
 
-        {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-800 ring-1 ring-red-200">{error}</p>}
+          <section className="space-y-3">
+            <h2 className={HEADING}>Shipping address</h2>
+            <AddressFields section="shipping" required={!checksDisabled} value={(k) => prefill?.[k] || (k === "name" ? user?.name ?? "" : "")} />
+          </section>
 
-        {!paymentsLive && (
-          <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900 ring-1 ring-amber-200">
-            Payments are not configured yet (STRIPE_SECRET_KEY is empty). The order will be created as &quot;awaiting payment&quot;.
-          </p>
-        )}
+          <div className="space-y-3 text-sm">
+            <label className="flex items-center gap-2">
+              <input type="checkbox" name="sameBilling" checked={sameBilling} onChange={(e) => setSameBilling(e.target.checked)} />
+              Billing address is the same as shipping
+            </label>
+            {!user && (
+              <label className="flex items-center gap-2">
+                <input type="checkbox" name="createAccount" checked={createAccount} onChange={(e) => setCreateAccount(e.target.checked)} />
+                Create an account to track all your orders (optional)
+              </label>
+            )}
+            {!user && createAccount && (
+              <Field label="Password (min. 10 characters)" name="password" type="password" minLength={10} required autoComplete="new-password" />
+            )}
+          </div>
 
-        {checksDisabled && (
-          <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900 ring-1 ring-amber-200">
-            Test mode: address and ZIP checks are off (CHECKOUT_SKIP_VALIDATION).
-          </p>
-        )}
+          {!sameBilling && (
+            <section className="space-y-3">
+              <h2 className={HEADING}>Billing address</h2>
+              <AddressFields prefix="billing_" section="billing" required={!checksDisabled} value={() => ""} />
+            </section>
+          )}
 
-        <button className="btn btn-primary w-full" disabled={pending}>
-          {pending ? "Starting secure payment…" : `Continue to payment · ${money(subtotalCents + shipping)}`}
-        </button>
-        <p className="text-center text-xs text-ink/50">
-          Payment is processed securely by Stripe. By placing a pre-order you agree to our{" "}
-          <Link href="/legal/terms" className="underline">terms of sale</Link>.
-        </p>
-      </form>
+          <div className="space-y-4">
+            {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800 ring-1 ring-red-200">{error}</p>}
+            {(!paymentsLive || checksDisabled) && (
+              <p className="rounded-lg bg-amber-50 p-3 text-xs text-amber-900 ring-1 ring-amber-200">
+                Test mode:
+                {!paymentsLive && " payments are not configured (STRIPE_SECRET_KEY is empty), the order will be saved as awaiting payment."}
+                {checksDisabled && " Address checks are off (CHECKOUT_SKIP_VALIDATION)."}
+              </p>
+            )}
+            <button className="btn btn-primary min-h-12 w-full !text-base" disabled={pending}>
+              {pending ? "Please wait…" : paymentsLive ? "Continue to payment" : "Place order"}
+            </button>
+            <p className="text-xs text-ink/60">
+              {paymentsLive && "Payment is processed securely by Stripe on the next page. "}
+              You will get an order code and can track your order any time. By ordering you agree to our{" "}
+              <Link href="/legal/terms" className="underline">terms of sale</Link>.
+            </p>
+          </div>
+        </form>
 
-      <aside className="card h-fit p-5 lg:sticky lg:top-24">
-        <h2 className="font-semibold">Order summary</h2>
-        <ul className="mt-4 space-y-3 text-sm">
-          {lines.map((l) => (
-            <li key={l.productId + l.optionLabel} className="flex justify-between gap-3">
-              <span>
-                {l.qty} × {l.name}
-                {l.optionLabel && <span className="block text-ink/55">{l.optionLabel}</span>}
-              </span>
-              <span className="font-medium">{money(l.unitPriceCents * l.qty)}</span>
-            </li>
-          ))}
-        </ul>
-        <dl className="mt-4 space-y-1.5 border-t border-ink/10 pt-4 text-sm">
-          <div className="flex justify-between"><dt>Subtotal</dt><dd>{money(subtotalCents)}</dd></div>
-          <div className="flex justify-between"><dt>Shipping</dt><dd>{shipping ? money(shipping) : "Free"}</dd></div>
-          <div className="flex justify-between text-ink/55"><dt>Sales tax</dt><dd>Calculated at payment</dd></div>
-          <div className="flex justify-between border-t border-ink/10 pt-2 text-base font-bold"><dt>Total</dt><dd>{money(subtotalCents + shipping)}</dd></div>
-        </dl>
-      </aside>
+        <aside className="card h-fit p-5 max-lg:order-first lg:sticky lg:top-24">
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 className={HEADING}>Order summary</h2>
+            <Link href="/cart" className="text-sm text-ink/60 underline hover:text-ink">Edit cart</Link>
+          </div>
+          <ul className="mt-3 space-y-2 text-sm">
+            {lines.map((l) => (
+              <li key={l.productId + l.optionLabel} className="flex justify-between gap-3">
+                <span className="text-ink/75">{l.name}{l.optionLabel && ` — ${l.optionLabel}`} × {l.qty}</span>
+                <span className="font-medium">{money(l.unitPriceCents * l.qty)}</span>
+              </li>
+            ))}
+          </ul>
+          <dl className="mt-3 space-y-2 border-t border-ink/60 pt-3 text-sm text-ink/75">
+            <div className="flex justify-between"><dt>Subtotal</dt><dd>{money(subtotalCents)}</dd></div>
+            <div className="flex justify-between"><dt>Shipping</dt><dd>{shipping ? money(shipping) : "Free"}</dd></div>
+            {paymentsLive && <div className="flex justify-between"><dt>Sales tax</dt><dd>Calculated at payment</dd></div>}
+            <div className="flex justify-between border-t border-ink/60 pt-2.5 text-base font-bold text-ink"><dt>Total</dt><dd>{money(subtotalCents + shipping)}</dd></div>
+          </dl>
+        </aside>
+      </div>
     </div>
   );
 }

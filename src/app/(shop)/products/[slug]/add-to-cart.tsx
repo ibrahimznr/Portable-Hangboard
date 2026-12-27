@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useCart } from "@/components/cart";
 import { money } from "@/lib/format";
@@ -13,7 +13,7 @@ export function AddToCart({ product, compareAt, soldOut, children }: { product: 
   const { add } = useCart();
   const [opt, setOpt] = useState(product.options[0]?.label ?? "");
   const [qty, setQty] = useState(1);
-  const [added, setAdded] = useState(false);
+  const router = useRouter();
   const delta = product.options.find((o) => o.label === opt)?.priceDeltaCents ?? 0;
   const unit = product.price + delta;
 
@@ -58,17 +58,12 @@ export function AddToCart({ product, compareAt, soldOut, children }: { product: 
           disabled={soldOut}
           onClick={() => {
             add({ productId: product.id, slug: product.slug, name: product.name, optionLabel: opt, unitPriceCents: unit, qty, image: product.image });
-            setAdded(true);
+            router.push("/checkout");
           }}
         >
           {soldOut ? "Sold out" : "Add to Cart"}
         </button>
       </div>
-      {added && (
-        <p role="status" className="text-sm">
-          ✓ Added to your cart. <Link href="/cart" className="font-semibold underline">View cart & check out →</Link>
-        </p>
-      )}
     </div>
   );
 }

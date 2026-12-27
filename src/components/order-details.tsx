@@ -1,15 +1,10 @@
 import { createInvoice, updateOrder } from "@/app/admin/actions";
+import { addressLines, billingAddress } from "@/lib/address";
 import { CARRIER_NAMES, trackingLink } from "@/lib/carriers";
 import { all } from "@/lib/db";
 import { dateStr, money } from "@/lib/format";
 import { canInvoice, invoiceFor } from "@/lib/invoices";
 import { ORDER_STATUSES, STATUS_LABEL_TR, type Order, type OrderItem } from "@/lib/types";
-
-/** Teslimat adresini boş alanları atlayarak satırlara böler. */
-export function addressLines(o: Order) {
-  const cityLine = [o.city, [o.state, o.zip].filter(Boolean).join(" ")].filter(Boolean).join(", ");
-  return [o.address1, o.address2, cityLine, o.country].filter(Boolean);
-}
 
 /** Yazdır / fatura düğmeleri */
 export function OrderActions({ order: o }: { order: Order }) {
@@ -39,6 +34,7 @@ export function OrderDetails({ order: o, back }: { order: Order; back?: string }
     : null;
 
   const track = trackingLink(o);
+  const billing = billingAddress(o);
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
@@ -72,6 +68,12 @@ export function OrderDetails({ order: o, back }: { order: Order; back?: string }
           <div>
             <h2 className="font-semibold">Teslimat adresi</h2>
             <p className="mt-2">{addressLines(o).map((l, i) => <span key={i} className="block">{l}</span>)}</p>
+            <h2 className="mt-4 font-semibold">Fatura adresi</h2>
+            {billing ? (
+              <p className="mt-2">{[billing.name, ...addressLines(billing)].filter(Boolean).map((l, i) => <span key={i} className="block">{l}</span>)}</p>
+            ) : (
+              <p className="mt-2 text-ink/55">Teslimat adresiyle aynı</p>
+            )}
           </div>
         </section>
         <section className="card p-5 text-sm text-ink/70">

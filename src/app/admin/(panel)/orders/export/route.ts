@@ -13,7 +13,7 @@ export async function GET(req: Request) {
   if (ORDER_STATUSES.includes(status as OrderStatus)) { where.push("o.status = ?"); params.push(status); }
   if (q) { where.push("(o.code LIKE ? OR o.email LIKE ? OR o.name LIKE ?)"); params.push(`%${q}%`, `%${q}%`, `%${q}%`); }
   const rows = all<Record<string, string | number>>(
-    `SELECT o.code, o.created_at, o.status, o.email, o.name, o.phone, o.address1, o.address2, o.city, o.state, o.zip,
+    `SELECT o.code, o.created_at, o.status, o.email, o.name, o.phone, o.address1, o.address2, o.city, o.state, o.zip, o.country,
        oi.name AS product, oi.option_label, oi.qty, oi.unit_price_cents, o.shipping_cents, o.tax_cents, o.total_cents,
        o.carrier, o.tracking_number
      FROM orders o JOIN order_items oi ON oi.order_id = o.id ${where.length ? "WHERE " + where.join(" AND ") : ""} ORDER BY o.id`,

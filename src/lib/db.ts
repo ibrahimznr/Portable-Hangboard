@@ -55,6 +55,7 @@ CREATE TABLE IF NOT EXISTS orders (
   state TEXT NOT NULL,
   zip TEXT NOT NULL,
   country TEXT NOT NULL DEFAULT 'US',
+  billing TEXT NOT NULL DEFAULT '',
   status TEXT NOT NULL DEFAULT 'pending_payment',
   subtotal_cents INTEGER NOT NULL,
   shipping_cents INTEGER NOT NULL DEFAULT 0,
@@ -127,6 +128,7 @@ function applySchema(db: DatabaseSync) {
   // Eski veritabanlarına sonradan eklenen sütunlar
   const cols = db.prepare("PRAGMA table_info(orders)").all().map((c) => c.name);
   if (!cols.includes("tracking_url")) db.exec("ALTER TABLE orders ADD COLUMN tracking_url TEXT NOT NULL DEFAULT ''");
+  if (!cols.includes("billing")) db.exec("ALTER TABLE orders ADD COLUMN billing TEXT NOT NULL DEFAULT ''");
 }
 
 function open(): DatabaseSync {

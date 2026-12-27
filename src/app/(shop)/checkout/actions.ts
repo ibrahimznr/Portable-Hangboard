@@ -5,9 +5,9 @@ import { currentUser, hashPassword, startSession } from "@/lib/auth";
 import { checkoutChecksDisabled } from "@/lib/checkout-mode";
 import { get, run, tx } from "@/lib/db";
 import { newAccessToken, newOrderCode } from "@/lib/orders";
+import { COUNTRIES, COUNTRY_CODES } from "@/lib/regions";
 import { productById, reservedQty, shippingFor } from "@/lib/store";
 import { siteUrl, stripe, stripeEnabled } from "@/lib/stripe";
-import { US_STATES } from "@/lib/us-states";
 
 const lineSchema = z.object({
   productId: z.number().int().positive(),
@@ -15,24 +15,36 @@ const lineSchema = z.object({
   qty: z.number().int().min(1).max(10),
 });
 
-const formSchema = z.object({
-  email: z.string().trim().toLowerCase().email().max(200),
-  name: z.string().trim().min(2).max(120),
+const contactSchema = z.object({
+  email: z.string().trim().toLowerCase().email("Enter a valid email address.").max(200),
   phone: z.string().trim().max(40),
-  address1: z.string().trim().min(3).max(200),
-  address2: z.string().trim().max(200),
-  city: z.string().trim().min(2).max(100),
-  state: z.enum(US_STATES.map((s) => s.code) as [string, ...string[]]),
-  zip: z.string().trim().regex(/^\d{5}(-\d{4})?$/, "Enter a valid ZIP code"),
   createAccount: z.boolean(),
   password: z.string().max(200),
 });
 
+const addressSchema = z
+  .object({
+    name: z.string().trim().min(2, "Enter your full name.").max(120),
+    address1: z.string().trim().min(3, "Enter your street address.").max(200),
+    address2: z.string().trim().max(200),
+    city: z.string().trim().min(2, "Enter your city.").max(100),
+    country: z.enum(COUNTRY_CODES, "Choose a country."),
+    state: z.string().trim().max(40),
+    zip: z.string().trim().toUpperCase().max(20),
+  })
+  .superRefine((a, ctx) => {
+    const c = COUNTRIES[a.country];
+    if (!c.regions.some((r) => r.code === a.state)) ctx.addIssue({ code: "custom", path: ["state"], message: `Choose your ${c.region.toLowerCase()}.` });
+    if (!c.postalRe.test(a.zip)) ctx.addIssue({ code: "custom", path: ["zip"], message: `Enter a valid ${c.postal}.` });
+  });
+
 // Test modunda (checkoutChecksDisabled) kullanılır: adres alanları boş ya da hatalı olabilir
-const relaxedFormSchema = formSchema.extend({
+const relaxedAddressSchema = z.object({
   name: z.string().trim().max(120),
   address1: z.string().trim().max(200),
+  address2: z.string().trim().max(200),
   city: z.string().trim().max(100),
+  country: z.enum(COUNTRY_CODES),
   state: z.string().trim().max(40),
   zip: z.string().trim().max(20),
 });
@@ -49,23 +61,25 @@ export async function placeOrder(formData: FormData): Promise<CheckoutResult> {
     return { ok: false, error: "Your cart is empty or invalid." };
   }
 
-  const parsed = (checkoutChecksDisabled() ? relaxedFormSchema : formSchema).safeParse({
-    email: user?.email ?? formData.get("email"),
-    name: formData.get("name"),
-    phone: formData.get("phone") ?? "",
-    address1: formData.get("address1"),
-    address2: formData.get("address2") ?? "",
-    city: formData.get("city"),
-    state: formData.get("state"),
-    zip: formData.get("zip"),
+  const text = (key: string) => String(formData.get(key) ?? "");
+  const readAddress = (prefix: string) =>
+    (checkoutChecksDisabled() ? relaxedAddressSchema : addressSchema).safeParse(
+      Object.fromEntries(["name", "address1", "address2", "city", "country", "state", "zip"].map((key) => [key, text(prefix + key)]))
+    );
+
+  const contact = contactSchema.safeParse({
+    email: user?.email ?? text("email"),
+    phone: text("phone"),
     createAccount: !user && formData.get("createAccount") === "on",
-    password: String(formData.get("password") ?? ""),
+    password: text("password"),
   });
-  if (!parsed.success) {
-    const issue = parsed.error.issues[0];
-    return { ok: false, error: `${issue.path.join(".") || "Form"}: ${issue.message}` };
-  }
-  const f = parsed.data;
+  if (!contact.success) return { ok: false, error: contact.error.issues[0].message };
+  const shipTo = readAddress("");
+  if (!shipTo.success) return { ok: false, error: shipTo.error.issues[0].message };
+  const billTo = formData.get("sameBilling") === "on" ? null : readAddress("billing_");
+  if (billTo && !billTo.success) return { ok: false, error: `Billing address: ${billTo.error.issues[0].message}` };
+  const f = { ...contact.data, ...shipTo.data };
+  const billing = billTo?.data ?? null;
 
   // Fiyatlar her zaman sunucuda, veritabanından hesaplanır (sepetteki fiyata güvenilmez)
   const items: { productId: number; name: string; optionLabel: string; unit: number; qty: number }[] = [];
@@ -118,10 +132,10 @@ export async function placeOrder(formData: FormData): Promise<CheckoutResult> {
   const orderId = tx(() => {
     const id = Number(
       run(
-        `INSERT INTO orders (code, access_token, user_id, email, name, phone, address1, address2, city, state, zip,
+        `INSERT INTO orders (code, access_token, user_id, email, name, phone, address1, address2, city, state, zip, country, billing,
            subtotal_cents, shipping_cents, tax_cents, total_cents)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?)`,
-        code, token, userId, f.email, f.name, f.phone, f.address1, f.address2, f.city, f.state, f.zip,
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?)`,
+        code, token, userId, f.email, f.name, f.phone, f.address1, f.address2, f.city, f.state, f.zip, f.country, billing ? JSON.stringify(billing) : "",
         subtotal, shipping, subtotal + shipping
       ).lastInsertRowid
     );
@@ -143,13 +157,15 @@ export async function placeOrder(formData: FormData): Promise<CheckoutResult> {
 
   try {
     const s = stripe();
-    const address = { line1: f.address1, line2: f.address2 || undefined, city: f.city, state: f.state, postal_code: f.zip, country: "US" };
+    const stripeAddress = (a: typeof f | NonNullable<typeof billing>) => ({
+      line1: a.address1, line2: a.address2 || undefined, city: a.city, state: a.state, postal_code: a.zip, country: a.country,
+    });
     const customer = await s.customers.create({
       email: f.email,
       name: f.name,
       phone: f.phone || undefined,
-      address,
-      shipping: { name: f.name, address, phone: f.phone || undefined },
+      address: stripeAddress(billing ?? f),
+      shipping: { name: f.name, address: stripeAddress(f), phone: f.phone || undefined },
       metadata: { order_code: code },
     });
     const session = await s.checkout.sessions.create({

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Logo } from "@/components/logo";
-import { addressLines } from "@/components/order-details";
+import { addressLines, billingAddress } from "@/lib/address";
 import { PrintButton } from "@/components/print-button";
 import { requireAdmin } from "@/lib/auth";
 import { all, get } from "@/lib/db";
@@ -38,6 +38,7 @@ export default async function PrintOrder(props: Props) {
   const items = all<OrderItem>("SELECT * FROM order_items WHERE order_id = ?", o.id);
   const s = settings();
   const t = invoice ? EN : TR;
+  const billing = billingAddress(o);
 
   return (
     <div lang={invoice ? "en" : "tr"} className="min-h-screen bg-zinc-100 px-3 py-6 print:min-h-0 print:bg-white print:p-0">
@@ -73,13 +74,24 @@ export default async function PrintOrder(props: Props) {
           </div>
         </header>
 
-        <section className="mt-8">
-          <h2 className="text-xs font-semibold tracking-wider text-ink/55 uppercase">{t.to}</h2>
-          <p className="mt-1">
-            <b>{o.name}</b>
-            {addressLines(o).map((l, i) => <span key={i} className="block">{l}</span>)}
-            <span className="block text-ink/70">{[o.email, o.phone].filter(Boolean).join(" · ")}</span>
-          </p>
+        <section className="mt-8 grid grid-cols-2 gap-6">
+          <div>
+            <h2 className="text-xs font-semibold tracking-wider text-ink/55 uppercase">{t.to}</h2>
+            <p className="mt-1">
+              <b>{o.name}</b>
+              {addressLines(o).map((l, i) => <span key={i} className="block">{l}</span>)}
+              <span className="block text-ink/70">{[o.email, o.phone].filter(Boolean).join(" · ")}</span>
+            </p>
+          </div>
+          {billing && (
+            <div>
+              <h2 className="text-xs font-semibold tracking-wider text-ink/55 uppercase">{invoice ? "Bill to" : "Fatura adresi"}</h2>
+              <p className="mt-1">
+                <b>{billing.name}</b>
+                {addressLines(billing).map((l, i) => <span key={i} className="block">{l}</span>)}
+              </p>
+            </div>
+          )}
         </section>
 
         <table className="mt-8 w-full">

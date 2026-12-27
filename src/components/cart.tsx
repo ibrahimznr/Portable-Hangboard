@@ -37,12 +37,14 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const same = (a: CartLine, id: number, opt: string) => a.productId === id && a.optionLabel === opt;
 
+  // Aynı ürün yeniden eklenirse adet üst üste binmez, son seçilen adet geçerli olur: düğme doğrudan ödemeye
+  // götürdüğü için geri dönüp tekrar basan müşteri farkında olmadan iki kat sipariş vermesin
   const add = useCallback((line: CartLine) => {
     setLines((ls) => {
       const i = ls.findIndex((l) => same(l, line.productId, line.optionLabel));
       if (i === -1) return [...ls, line];
       const copy = [...ls];
-      copy[i] = { ...copy[i], qty: Math.min(10, copy[i].qty + line.qty) };
+      copy[i] = line;
       return copy;
     });
   }, []);

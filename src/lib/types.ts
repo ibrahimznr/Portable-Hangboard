@@ -78,6 +78,8 @@ export type Order = {
   state: string;
   zip: string;
   country: string;
+  /** Fatura adresi (JSON); boşsa teslimat adresiyle aynı. Okumak için lib/address.ts */
+  billing: string;
   status: OrderStatus;
   subtotal_cents: number;
   shipping_cents: number;
