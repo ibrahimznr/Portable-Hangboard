@@ -2,7 +2,7 @@ import { trackingLink } from "@/lib/carriers";
 import { all } from "@/lib/db";
 import { dateStr, money } from "@/lib/format";
 import { STATUS_LABEL_EN, type Order, type OrderItem, type OrderStatus } from "@/lib/types";
-import { COUNTRIES, isCountry } from "@/lib/regions";
+import { countryName } from "@/lib/regions";
 
 const FLOW: OrderStatus[] = ["paid", "in_production", "shipped", "delivered"];
 
@@ -61,8 +61,8 @@ export function OrderView({ order, full = true }: { order: Order; full?: boolean
         <div className="font-semibold text-ink">Ship to</div>
         {order.name}<br />
         {order.address1}{order.address2 && `, ${order.address2}`}<br />
-        {order.city}, {order.state} {order.zip}<br />
-        {isCountry(order.country) ? COUNTRIES[order.country].name : order.country}
+        {order.city}, {[order.state, order.zip].filter(Boolean).join(" ")}<br />
+        {countryName(order.country)}
       </div></>}
     </div>
   );

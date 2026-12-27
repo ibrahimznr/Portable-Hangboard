@@ -1,5 +1,6 @@
 import "server-only";
 import { all, get } from "./db";
+import { parseShippingCountries, shippingCost } from "./shipping";
 import type { Faq, Product, ProductRow, TestResult } from "./types";
 
 export function parseProduct(r: ProductRow): Product {
@@ -59,10 +60,8 @@ export function aboutText(s: Record<string, string>): string {
     `${s.store_name} makes portable grip trainers for climbers. We design each block ourselves, machine it from a single piece of hardwood and finish it by hand in Türkiye.\n\nWe work in small batches sized to the pre-orders we receive, and every block is inspected before it ships.`;
 }
 
-export function shippingFor(subtotalCents: number): number {
-  const s = settings();
-  const flat = Number(s.shipping_flat_cents || 0);
-  const free = s.free_shipping_over_cents ? Number(s.free_shipping_over_cents) : null;
-  if (free != null && subtotalCents >= free) return 0;
-  return flat;
+/** Ülkeye göre kargo ücreti; o ülkeye gönderim yoksa null */
+export function shippingFor(subtotalCents: number, country: string): number | null {
+  const c = parseShippingCountries(settings().shipping_countries).find((x) => x.code === country);
+  return c ? shippingCost(c, subtotalCents) : null;
 }

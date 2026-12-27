@@ -13,6 +13,8 @@ import { get, run, UPLOAD_DIR } from "@/lib/db";
 import { centsFromInput, slugify } from "@/lib/format";
 import { parseHeroImage } from "@/lib/hero-image";
 import { createInvoiceFor } from "@/lib/invoices";
+import { countryName, isCountry } from "@/lib/regions";
+import type { ShippingCountry } from "@/lib/shipping";
 import { cleanHex } from "@/lib/theme";
 import { ORDER_STATUSES, type OrderStatus, type ProductOption, type Spec } from "@/lib/types";
 
@@ -290,7 +292,7 @@ export async function deleteTest(fd: FormData) {
 
 // ---------- Ayarlar ----------
 const SETTING_KEYS = [
-  "store_name", "announcement", "hero_title", "hero_subtitle", "about_text", "contact_email", "shipping_flat_cents", "free_shipping_over_cents",
+  "store_name", "announcement", "hero_title", "hero_subtitle", "about_text", "contact_email", "shipping_countries",
   "invoice_seller_name", "invoice_address", "invoice_tax_id", "ga_id",
   "topbar_shipping", "topbar_guarantee", "topbar_email",
 ] as const;
@@ -301,12 +303,21 @@ export async function saveSettings(_: LogoState, fd: FormData): Promise<LogoStat
   const values: [string, string][] = [];
   for (const k of SETTING_KEYS) {
     if (!fd.has(k)) continue;
-    let v = str(fd, k, 2000);
+    let v = str(fd, k, k === "shipping_countries" ? 50000 : 2000);
     if (k === "store_name" && !v) return { error: "Mağaza adı boş olamaz." };
-    if (k === "shipping_flat_cents" || k === "free_shipping_over_cents") {
-      const c = centsFromInput(v);
-      if (v && c == null) return { error: "Kargo tutarını 15 ya da 15.00 biçiminde yazın." };
-      v = c == null ? (k === "shipping_flat_cents" ? "0" : "") : String(c);
+    if (k === "shipping_countries") {
+      const list: ShippingCountry[] = [];
+      for (const r of parseJson<{ code: string; fee: string; freeOver: string }[]>(v, [])) {
+        if (!isCountry(r.code) || list.some((x) => x.code === r.code)) continue;
+        const feeCents = centsFromInput(r.fee);
+        const freeOverCents = centsFromInput(r.freeOver);
+        const name = new Intl.DisplayNames("tr", { type: "region" }).of(r.code) ?? countryName(r.code);
+        if (feeCents == null) return { error: `${name}: kargo ücretini 15 ya da 15.90 biçiminde yazın (ücretsizse 0).` };
+        if (r.freeOver.trim() && freeOverCents == null) return { error: `${name}: ücretsiz kargo sınırını 50 ya da 50.00 biçiminde yazın ya da boş bırakın.` };
+        list.push({ code: r.code, feeCents, freeOverCents });
+      }
+      if (!list.length) return { error: "En az bir ülke ekleyin; liste boşken kimse sipariş veremez." };
+      v = JSON.stringify(list);
     }
     if (k === "ga_id") v = cleanGaId(v);
     values.push([k, v]);

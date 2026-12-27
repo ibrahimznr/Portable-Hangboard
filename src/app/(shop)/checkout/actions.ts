@@ -5,7 +5,7 @@ import { currentUser, hashPassword, startSession } from "@/lib/auth";
 import { checkoutChecksDisabled } from "@/lib/checkout-mode";
 import { get, run, tx } from "@/lib/db";
 import { newAccessToken, newOrderCode } from "@/lib/orders";
-import { COUNTRIES, COUNTRY_CODES } from "@/lib/regions";
+import { addressRules, countryName, isCountry } from "@/lib/regions";
 import { productById, reservedQty, shippingFor } from "@/lib/store";
 import { siteUrl, stripe, stripeEnabled } from "@/lib/stripe";
 
@@ -22,20 +22,22 @@ const contactSchema = z.object({
   password: z.string().max(200),
 });
 
+const countrySchema = z.string().refine(isCountry, "Choose a country.");
+
 const addressSchema = z
   .object({
     name: z.string().trim().min(2, "Enter your full name.").max(120),
     address1: z.string().trim().min(3, "Enter your street address.").max(200),
     address2: z.string().trim().max(200),
     city: z.string().trim().min(2, "Enter your city.").max(100),
-    country: z.enum(COUNTRY_CODES, "Choose a country."),
+    country: countrySchema,
     state: z.string().trim().max(40),
     zip: z.string().trim().toUpperCase().max(20),
   })
   .superRefine((a, ctx) => {
-    const c = COUNTRIES[a.country];
-    if (!c.regions.some((r) => r.code === a.state)) ctx.addIssue({ code: "custom", path: ["state"], message: `Choose your ${c.region.toLowerCase()}.` });
-    if (!c.postalRe.test(a.zip)) ctx.addIssue({ code: "custom", path: ["zip"], message: `Enter a valid ${c.postal}.` });
+    const c = addressRules(a.country);
+    if (c.regions && !c.regions.some((r) => r.code === a.state)) ctx.addIssue({ code: "custom", path: ["state"], message: `Choose your ${c.region.toLowerCase()}.` });
+    if (c.postalRe ? !c.postalRe.test(a.zip) : c.postalRequired && a.zip.length < 2) ctx.addIssue({ code: "custom", path: ["zip"], message: `Enter a valid ${c.postal}.` });
   });
 
 // Test modunda (checkoutChecksDisabled) kullanılır: adres alanları boş ya da hatalı olabilir
@@ -44,7 +46,7 @@ const relaxedAddressSchema = z.object({
   address1: z.string().trim().max(200),
   address2: z.string().trim().max(200),
   city: z.string().trim().max(100),
-  country: z.enum(COUNTRY_CODES),
+  country: countrySchema,
   state: z.string().trim().max(40),
   zip: z.string().trim().max(20),
 });
@@ -113,6 +115,10 @@ export async function placeOrder(formData: FormData): Promise<CheckoutResult> {
     }
   }
 
+  const subtotal = items.reduce((s, i) => s + i.unit * i.qty, 0);
+  const shipping = shippingFor(subtotal, f.country);
+  if (shipping == null) return { ok: false, error: `Sorry, we don't ship to ${countryName(f.country)}.` };
+
   let userId = user?.id ?? null;
   if (f.createAccount) {
     if (f.password.length < 10) return { ok: false, error: "Password must be at least 10 characters." };
@@ -124,8 +130,6 @@ export async function placeOrder(formData: FormData): Promise<CheckoutResult> {
     await startSession(userId);
   }
 
-  const subtotal = items.reduce((s, i) => s + i.unit * i.qty, 0);
-  const shipping = shippingFor(subtotal);
   const code = newOrderCode();
   const token = newAccessToken();
 
@@ -158,7 +162,7 @@ export async function placeOrder(formData: FormData): Promise<CheckoutResult> {
   try {
     const s = stripe();
     const stripeAddress = (a: typeof f | NonNullable<typeof billing>) => ({
-      line1: a.address1, line2: a.address2 || undefined, city: a.city, state: a.state, postal_code: a.zip, country: a.country,
+      line1: a.address1, line2: a.address2 || undefined, city: a.city, state: a.state || undefined, postal_code: a.zip || undefined, country: a.country,
     });
     const customer = await s.customers.create({
       email: f.email,

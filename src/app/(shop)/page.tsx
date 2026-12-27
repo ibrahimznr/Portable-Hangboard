@@ -21,7 +21,7 @@ const STEPS = [
   { t: "Pre-order", d: "Reserve your block. You get an order code right away." },
   { t: "Batch closes", d: "We size the production run to the pre-orders we receive." },
   { t: "CNC + hand finish", d: "Each block is machined, inspected, sanded and oiled." },
-  { t: "Ships to you", d: "Tracked international shipping to the US and Canada. We email you at every step." },
+  { t: "Ships to you", d: "Tracked international shipping, with the cost for your country shown at checkout. We email you at every step." },
 ];
 
 export default function Home() {

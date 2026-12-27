@@ -4,14 +4,15 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useCart } from "@/components/cart";
 import { money } from "@/lib/format";
-import { COUNTRIES, COUNTRY_CODES, isCountry, type CountryCode } from "@/lib/regions";
+import { addressRules, ALL_COUNTRIES, countryName } from "@/lib/regions";
+import { shippingCost, type ShippingCountry } from "@/lib/shipping";
 import { placeOrder } from "./actions";
 
 type Props = {
   user: { email: string; name: string } | null;
   prefill: Record<string, string> | null;
-  shippingFlatCents: number;
-  freeOverCents: number | null;
+  /** Gönderim yapılan ülkeler ve ücretleri */
+  shipTo: ShippingCountry[];
   paymentsLive: boolean;
   /** Test modu: adres alanları zorunlu değil (bkz. lib/checkout-mode.ts) */
   checksDisabled: boolean;
@@ -24,37 +25,54 @@ function Field({ label, ...props }: { label: string } & React.InputHTMLAttribute
 }
 
 /** Teslimat ve fatura adresi aynı alanları kullanır; fatura alanlarının adı "billing_" ile başlar. */
-function AddressFields({ prefix = "", section, required, value }: { prefix?: string; section: "shipping" | "billing"; required: boolean; value: (k: string) => string }) {
-  const [country, setCountry] = useState<CountryCode>(isCountry(value("country")) ? (value("country") as CountryCode) : "US");
-  const c = COUNTRIES[country];
+function AddressFields({ prefix = "", section, required, value, countries, country, setCountry }: {
+  prefix?: string;
+  section: "shipping" | "billing";
+  required: boolean;
+  value: (k: string) => string;
+  countries: string[];
+  country: string;
+  setCountry: (c: string) => void;
+}) {
+  const c = addressRules(country);
   const auto = (t: string) => `${section} ${t}`;
   return (
     <div className="space-y-3">
       <Field label="Full name" name={`${prefix}name`} required={required} autoComplete={auto("name")} defaultValue={value("name")} />
       <Field label="Address line 1" name={`${prefix}address1`} required={required} autoComplete={auto("address-line1")} defaultValue={value("address1")} />
       <Field label="Address line 2 (optional)" name={`${prefix}address2`} autoComplete={auto("address-line2")} defaultValue={value("address2")} />
-      <select name={`${prefix}country`} aria-label="Country" autoComplete={auto("country")} value={country} onChange={(e) => setCountry(e.target.value as CountryCode)} className="input">
-        {COUNTRY_CODES.map((k) => <option key={k} value={k}>{COUNTRIES[k].name}</option>)}
+      <select name={`${prefix}country`} aria-label="Country" required autoComplete={auto("country")} value={country} onChange={(e) => setCountry(e.target.value)} className="input">
+        <option value="">Select country</option>
+        {countries.map((k) => <option key={k} value={k}>{countryName(k)}</option>)}
       </select>
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="City" name={`${prefix}city`} required={required} autoComplete={auto("address-level2")} defaultValue={value("city")} />
-        <select key={country} name={`${prefix}state`} aria-label={c.region} required={required} autoComplete={auto("address-level1")} defaultValue={c.regions.some((r) => r.code === value("state")) ? value("state") : ""} className="input">
+        {c.regions ? <select key={country} name={`${prefix}state`} aria-label={c.region} required={required} autoComplete={auto("address-level1")} defaultValue={c.regions.some((r) => r.code === value("state")) ? value("state") : ""} className="input">
           <option value="">{c.region}</option>
           {c.regions.map((r) => <option key={r.code} value={r.code}>{r.name}</option>)}
-        </select>
+        </select> : (
+          <Field key={country} label={c.region} name={`${prefix}state`} autoComplete={auto("address-level1")} defaultValue={country === value("country") ? value("state") : ""} />
+        )}
       </div>
-      <Field label={c.postal} name={`${prefix}zip`} required={required} inputMode={country === "US" ? "numeric" : undefined} autoComplete={auto("postal-code")} defaultValue={value("zip")} />
+      <Field label={c.postal} name={`${prefix}zip`} required={required && c.postalRequired} inputMode={country === "US" ? "numeric" : undefined} autoComplete={auto("postal-code")} defaultValue={value("zip")} />
     </div>
   );
 }
 
-export function CheckoutForm({ user, prefill, shippingFlatCents, freeOverCents, paymentsLive, checksDisabled }: Props) {
+export function CheckoutForm({ user, prefill, shipTo, paymentsLive, checksDisabled }: Props) {
   const { lines, subtotalCents, ready } = useCart();
   const [error, setError] = useState<string | null>(null);
   const [createAccount, setCreateAccount] = useState(false);
   const [sameBilling, setSameBilling] = useState(true);
+  const [country, setCountry] = useState(() => {
+    const wanted = prefill?.country || "US";
+    return shipTo.some((c) => c.code === wanted) ? wanted : "";
+  });
+  const [billingCountry, setBillingCountry] = useState("US");
   const [pending, start] = useTransition();
-  const shipping = freeOverCents != null && subtotalCents >= freeOverCents ? 0 : shippingFlatCents;
+  const dest = shipTo.find((c) => c.code === country);
+  const shipping = dest ? shippingCost(dest, subtotalCents) : null; // null: ülke seçilmedi
+  const total = subtotalCents + (shipping ?? 0);
 
   if (!ready) return null;
   if (!lines.length) {
@@ -100,7 +118,7 @@ export function CheckoutForm({ user, prefill, shippingFlatCents, freeOverCents, 
 
           <section className="space-y-3">
             <h2 className={HEADING}>Shipping address</h2>
-            <AddressFields section="shipping" required={!checksDisabled} value={(k) => prefill?.[k] || (k === "name" ? user?.name ?? "" : "")} />
+            <AddressFields section="shipping" countries={shipTo.map((c) => c.code)} country={country} setCountry={setCountry} required={!checksDisabled} value={(k) => prefill?.[k] || (k === "name" ? user?.name ?? "" : "")} />
           </section>
 
           <div className="space-y-3 text-sm">
@@ -122,7 +140,7 @@ export function CheckoutForm({ user, prefill, shippingFlatCents, freeOverCents, 
           {!sameBilling && (
             <section className="space-y-3">
               <h2 className={HEADING}>Billing address</h2>
-              <AddressFields prefix="billing_" section="billing" required={!checksDisabled} value={() => ""} />
+              <AddressFields prefix="billing_" section="billing" countries={ALL_COUNTRIES} country={billingCountry} setCountry={setBillingCountry} required={!checksDisabled} value={() => ""} />
             </section>
           )}
 
@@ -161,9 +179,9 @@ export function CheckoutForm({ user, prefill, shippingFlatCents, freeOverCents, 
           </ul>
           <dl className="mt-3 space-y-2 border-t border-ink/60 pt-3 text-sm text-ink/75">
             <div className="flex justify-between"><dt>Subtotal</dt><dd>{money(subtotalCents)}</dd></div>
-            <div className="flex justify-between"><dt>Shipping</dt><dd>{shipping ? money(shipping) : "Free"}</dd></div>
+            <div className="flex justify-between"><dt>Shipping</dt><dd aria-live="polite">{shipping == null ? "Select country" : shipping ? money(shipping) : "Free"}</dd></div>
             {paymentsLive && <div className="flex justify-between"><dt>Sales tax</dt><dd>Calculated at payment</dd></div>}
-            <div className="flex justify-between border-t border-ink/60 pt-2.5 text-base font-bold text-ink"><dt>Total</dt><dd>{money(subtotalCents + shipping)}</dd></div>
+            <div className="flex justify-between border-t border-ink/60 pt-2.5 text-base font-bold text-ink"><dt>Total</dt><dd>{money(total)}</dd></div>
           </dl>
         </aside>
       </div>
