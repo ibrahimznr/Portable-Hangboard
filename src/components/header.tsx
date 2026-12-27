@@ -2,6 +2,7 @@ import Link from "next/link";
 import { currentUser } from "@/lib/auth";
 import { settings } from "@/lib/store";
 import { CartButton } from "./cart-button";
+import { HeaderShell } from "./header-shell";
 import { Logo } from "./logo";
 import { MobileNav } from "./mobile-nav";
 import { TopBar } from "./top-bar";
@@ -20,19 +21,19 @@ export async function Header() {
     <>
       <TopBar shipping={s.topbar_shipping} guarantee={s.topbar_guarantee} email={s.topbar_email} />
       {s.announcement && (
-        <div className="bg-wood-200 px-4 py-1.5 text-center text-xs font-medium text-wood-800 sm:text-sm">
+        <div className="bg-mist-100 px-4 py-1.5 text-center text-xs font-medium text-ink/80 sm:text-sm">
           {s.announcement}
         </div>
       )}
-      <header className="sticky top-0 z-30 border-b border-ink/10 bg-wood-50/90 backdrop-blur">
+      <HeaderShell>
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4">
           <MobileNav nav={NAV} accountHref={user ? "/account" : "/account/login"} />
           <Link href="/" className="leading-none">
             <Logo name={s.store_name} src={s.logo} className="text-2xl" />
           </Link>
-          <nav className="ml-8 hidden gap-6 text-sm font-medium text-ink/70 md:flex">
+          <nav className="ml-8 hidden gap-6 text-sm font-medium text-ink lg:flex xl:ml-12 xl:gap-8">
             {NAV.map((n) => (
-              <Link key={n.href} href={n.href} className="hover:text-ink">
+              <Link key={n.href} href={n.href} className="hover:text-accent-600">
                 {n.label}
               </Link>
             ))}
@@ -40,14 +41,14 @@ export async function Header() {
           <div className="ml-auto flex items-center gap-2">
             <Link
               href={user ? "/account" : "/account/login"}
-              className="hidden rounded-full px-3 py-2 text-sm font-medium text-ink/70 hover:text-ink sm:block"
+              className="hidden rounded-full px-3 py-2 text-sm font-medium text-ink hover:text-accent-600 lg:block"
             >
               {user ? "My account" : "Log in"}
             </Link>
             <CartButton />
           </div>
         </div>
-      </header>
+      </HeaderShell>
     </>
   );
 }

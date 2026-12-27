@@ -32,36 +32,44 @@ export default function Home() {
 
   return (
     <>
-      <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 pt-10 pb-16 md:grid-cols-2 md:pt-16">
-        <div>
-          <span className="inline-block rounded-full bg-wood-200 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-wood-800">
-            Founding batch · Pre-order
-          </span>
-          <h1 className="mt-4 font-display text-4xl leading-[1.05] font-extrabold tracking-tight sm:text-5xl lg:text-6xl">
-            {s.hero_title}
-          </h1>
-          <p className="mt-5 max-w-lg text-lg text-ink/70">{s.hero_subtitle}</p>
-          {hero && (
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link href={`/products/${hero.slug}`} className="btn btn-primary">
-                Pre-order — from {money(hero.price_cents)}
-              </Link>
-              <Link href="/tests" className="btn btn-outline">See durability tests</Link>
+      {/* -mt-16: zemin ve ip, saydam üst menünün (h-16) arkasına uzanır */}
+      <section className="-mt-16 overflow-hidden bg-mist-200 pt-16">
+        <div className="mx-auto grid max-w-6xl items-center gap-x-8 px-4 md:grid-cols-2">
+          <div className="pt-12 pb-4 md:py-16">
+            <h1 className="font-display text-[clamp(3rem,5.3vw,4.75rem)] leading-[0.98] font-semibold tracking-[-0.04em] [font-stretch:112%]">
+              {s.hero_title}
+            </h1>
+            <p className="mt-7 max-w-[30em] text-lg leading-normal text-slate-ui lg:text-xl">{s.hero_subtitle}</p>
+            <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-3">
+              {hero && (
+                <Link href={`/products/${hero.slug}`} className="btn btn-primary min-h-14 !px-8 !text-base">
+                  Pre-order from {money(hero.price_cents)}
+                </Link>
+              )}
+              <Link href="/#use" className="py-3 font-semibold underline decoration-2 underline-offset-[6px] hover:text-accent-600">See how it works</Link>
             </div>
-          )}
-        </div>
-        {hero?.images[0] && (
-          <div className="relative aspect-square overflow-hidden rounded-3xl bg-wood-100">
-            <Image src={hero.images[0]} alt={hero.name} fill priority className="object-cover" sizes="(min-width: 768px) 50vw, 100vw" unoptimized={hero.images[0].endsWith(".svg")} />
+            {s.topbar_guarantee && <p className="mt-7 text-slate-ui">{s.topbar_guarantee}</p>}
           </div>
-        )}
+          {/* Telefonda ip metnin altında başladığı için üst ucu yumuşatılır */}
+          <div className="flex justify-center max-md:[mask-image:linear-gradient(to_bottom,transparent,black_18%)] md:-mt-16 md:self-start">
+            <Image
+              src="/images/hero-block.webp"
+              alt="Hardwood grip block with three finger edges marked 25, 22 and 20, hanging from a blue cord"
+              width={1300}
+              height={1700}
+              priority
+              className="h-auto w-full max-w-[420px] md:max-w-[600px]"
+              sizes="(min-width: 768px) 50vw, 420px"
+            />
+          </div>
+        </div>
       </section>
 
       <section className="border-y border-ink/10 bg-white">
         <div className="mx-auto grid max-w-6xl gap-8 px-4 py-14 sm:grid-cols-2 lg:grid-cols-4">
           {FEATURES.map((f) => (
             <div key={f.t}>
-              <div className="h-1 w-10 rounded bg-wood-400" />
+              <div className="h-1 w-10 rounded bg-accent-400" />
               <h3 className="mt-4 font-display text-lg font-semibold">{f.t}</h3>
               <p className="mt-2 text-sm text-ink/65">{f.d}</p>
             </div>
@@ -76,7 +84,7 @@ export default function Home() {
             const left = p.preorder_limit != null ? Math.max(0, p.preorder_limit - reservedQty(p.id)) : null;
             return (
               <Link key={p.id} href={`/products/${p.slug}`} className="card group overflow-hidden transition hover:shadow-lg">
-                <div className="relative aspect-square bg-wood-100">
+                <div className="relative aspect-square bg-mist-100">
                   {p.images[0] && (
                     <Image src={p.images[0]} alt={p.name} fill className="object-cover transition group-hover:scale-[1.02]" sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" unoptimized={p.images[0].endsWith(".svg")} />
                   )}
@@ -88,7 +96,7 @@ export default function Home() {
                   </div>
                   <p className="mt-1 text-sm text-ink/60">{p.tagline}</p>
                   {left != null && (
-                    <p className="mt-3 text-xs font-semibold text-wood-600">
+                    <p className="mt-3 text-xs font-semibold text-accent-600">
                       {left > 0 ? `${left} of ${p.preorder_limit} left in this batch` : "Sold out — join the next batch"}
                     </p>
                   )}
@@ -99,13 +107,13 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="bg-ink text-white">
+      <section id="use" className="scroll-mt-16 bg-ink text-white">
         <div className="mx-auto max-w-6xl px-4 py-20">
           <h2 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">Three ways to train</h2>
           <div className="mt-10 grid gap-6 md:grid-cols-3">
             {USES.map((u, i) => (
               <div key={u.t} className="rounded-2xl border border-white/10 p-6">
-                <div className="font-display text-4xl font-extrabold text-wood-400">0{i + 1}</div>
+                <div className="font-display text-4xl font-extrabold text-accent-400">0{i + 1}</div>
                 <h3 className="mt-3 text-lg font-semibold">{u.t}</h3>
                 <p className="mt-2 text-sm text-white/65">{u.d}</p>
               </div>
@@ -123,7 +131,7 @@ export default function Home() {
           <div className="mt-8 grid gap-6 md:grid-cols-3">
             {tests.map((t) => (
               <div key={t.id} className="card p-6">
-                <div className="font-display text-2xl font-extrabold text-wood-600">{t.metric}</div>
+                <div className="font-display text-2xl font-extrabold text-accent-600">{t.metric}</div>
                 <h3 className="mt-2 font-semibold">{t.title}</h3>
                 <p className="mt-2 text-sm text-ink/60">{t.result}</p>
               </div>
@@ -143,7 +151,7 @@ export default function Home() {
           <ol className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {STEPS.map((st, i) => (
               <li key={st.t}>
-                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-wood-200 font-bold text-wood-800">{i + 1}</div>
+                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-mist-200 font-bold text-accent-800">{i + 1}</div>
                 <h3 className="mt-4 font-semibold">{st.t}</h3>
                 <p className="mt-1 text-sm text-ink/60">{st.d}</p>
               </li>

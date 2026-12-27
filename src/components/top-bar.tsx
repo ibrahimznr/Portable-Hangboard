@@ -6,7 +6,7 @@ const ICONS = {
 
 function Icon({ d }: { d: string }) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="h-3.5 w-3.5 shrink-0 text-wood-400 sm:h-4 sm:w-4">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="h-3.5 w-3.5 shrink-0 text-accent-400 sm:h-4 sm:w-4">
       <path d={d} />
     </svg>
   );
@@ -18,13 +18,13 @@ export function TopBar({ shipping, guarantee, email }: { shipping?: string; guar
   const item = "flex items-center gap-1 whitespace-nowrap sm:gap-2";
   return (
     <div className="bg-ink text-white">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-3 gap-y-0.5 px-2 py-1.5 text-[11px] font-medium sm:px-4 sm:py-2 sm:text-xs md:justify-between md:text-sm">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-3 gap-y-0.5 px-2 py-1.5 text-[11px] font-medium sm:px-4 sm:py-2 sm:text-xs lg:justify-between lg:text-sm">
         {shipping && <span className={item}><Icon d={ICONS.truck} />{shipping}</span>}
         {guarantee && <span className={item}><Icon d={ICONS.shield} />{guarantee}</span>}
         {email && (
           <a href={`mailto:${email}`} className={`${item} hover:underline`}>
             <Icon d={ICONS.mail} />
-            <span><span className="hidden md:inline">Questions? </span>{email}</span>
+            <span><span className="hidden lg:inline">Questions? </span>{email}</span>
           </a>
         )}
       </div>

@@ -5,7 +5,7 @@ import { CartProvider } from "@/components/cart";
 import { settings } from "@/lib/store";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
-const display = Archivo({ variable: "--font-display-face", subsets: ["latin"], weight: ["600", "800"] });
+const display = Archivo({ variable: "--font-display-face", subsets: ["latin"], axes: ["wdth"] });
 
 const logo = Sora({ variable: "--font-logo-face", subsets: ["latin"], weight: "700" });
 

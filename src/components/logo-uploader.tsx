@@ -14,7 +14,7 @@ export function LogoUploader({ name, src }: { name: string; src?: string }) {
           Sitenin üst menüsünde ve sayfa altında görünür. Logo yoksa mağaza adı yazı olarak çıkar.
         </p>
       </div>
-      <div className="flex min-h-20 items-center rounded-lg border border-ink/10 bg-wood-50 px-4 py-3">
+      <div className="flex min-h-20 items-center rounded-lg border border-ink/10 bg-mist-50 px-4 py-3">
         <Logo name={name} src={src} className="text-2xl" />
       </div>
       <form action={action} className="flex flex-wrap items-center gap-3">

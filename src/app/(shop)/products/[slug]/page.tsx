@@ -22,7 +22,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
         <Gallery images={p.images} alt={p.name} />
         <div>
           {p.preorder ? (
-            <span className="inline-block rounded-full bg-wood-200 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-wood-800">
+            <span className="inline-block rounded-full bg-mist-200 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-accent-800">
               Pre-order
             </span>
           ) : null}
@@ -41,8 +41,8 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
                 <span>{reserved} reserved</span>
                 <span>{left > 0 ? `${left} left in this batch` : "Batch full"}</span>
               </div>
-              <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-wood-100">
-                <div className="h-full rounded-full bg-wood-600" style={{ width: `${Math.min(100, (reserved / p.preorder_limit) * 100)}%` }} />
+              <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-mist-100">
+                <div className="h-full rounded-full bg-accent-600" style={{ width: `${Math.min(100, (reserved / p.preorder_limit) * 100)}%` }} />
               </div>
             </div>
           )}

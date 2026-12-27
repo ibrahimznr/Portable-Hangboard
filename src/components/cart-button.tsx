@@ -12,7 +12,7 @@ export function CartButton() {
         <path d="M9 7a3 3 0 0 1 6 0" />
       </svg>
       {count > 0 && (
-        <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-wood-600 px-1 text-[11px] font-bold text-white">
+        <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent-600 px-1 text-[11px] font-bold text-white">
           {count}
         </span>
       )}

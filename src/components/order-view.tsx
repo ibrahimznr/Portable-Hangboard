@@ -20,7 +20,7 @@ export function OrderView({ order, full = true }: { order: Order; full?: boolean
         <div className="text-sm text-ink/60">Placed {dateStr(order.created_at)}</div>
       </div>
 
-      <div className="mt-5 rounded-xl bg-wood-100 px-4 py-3 text-sm">
+      <div className="mt-5 rounded-xl bg-mist-100 px-4 py-3 text-sm">
         Status: <b>{STATUS_LABEL_EN[order.status]}</b>
         {order.carrier && <div className="mt-1">Carrier: <b>{order.carrier}</b></div>}
         {order.tracking_number && <div className="mt-1">Tracking number: <span className="font-mono break-all">{order.tracking_number}</span></div>}
@@ -35,7 +35,7 @@ export function OrderView({ order, full = true }: { order: Order; full?: boolean
         <ol className="mt-5 grid grid-cols-4 gap-1 text-center text-[11px] font-medium sm:text-xs">
           {FLOW.map((s, i) => (
             <li key={s}>
-              <div className={`h-1.5 rounded-full ${i <= step ? "bg-wood-600" : "bg-ink/10"}`} />
+              <div className={`h-1.5 rounded-full ${i <= step ? "bg-accent-600" : "bg-ink/10"}`} />
               <div className={`mt-1.5 ${i <= step ? "text-ink" : "text-ink/40"}`}>{STATUS_LABEL_EN[s]}</div>
             </li>
           ))}

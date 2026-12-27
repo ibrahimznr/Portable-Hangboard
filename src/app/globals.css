@@ -1,29 +1,29 @@
 @import "tailwindcss";
 
 @theme {
-  --color-wood-50: #faf6f0;
-  --color-wood-100: #f2e9dc;
-  --color-wood-200: #e4d2b8;
-  --color-wood-400: #c98d52;
-  --color-wood-600: #9b622c;
-  --color-wood-800: #5e3a18;
-  --color-ink: #1d2124;
-  --color-slate-ui: #3f4a52;
+  --color-mist-50: #f5f7f8;
+  --color-mist-100: #e9edef;
+  --color-mist-200: #dde3e5;
+  --color-accent-400: #8fa8f5;
+  --color-accent-600: #1b45c4;
+  --color-accent-800: #15348f;
+  --color-ink: #12181b;
+  --color-slate-ui: #364046;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-logo: var(--font-logo-face), var(--font-inter), ui-sans-serif, sans-serif;
   --font-display: var(--font-display-face), var(--font-inter), ui-sans-serif, sans-serif;
 }
 
 body {
-  background: var(--color-wood-50);
+  background: var(--color-mist-50);
   color: var(--color-ink);
 }
 
 .btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50;
+  @apply inline-flex items-center justify-center gap-2 rounded-lg px-6 py-3 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50;
 }
 .btn-primary {
-  @apply bg-ink text-white hover:bg-slate-ui;
+  @apply bg-accent-600 text-white hover:bg-accent-800;
 }
 .btn-outline {
   @apply border border-ink/20 bg-white text-ink hover:border-ink;

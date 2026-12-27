@@ -25,7 +25,7 @@ export function AddToCart({ product, soldOut }: { product: P; soldOut: boolean }
             {product.options.map((o) => (
               <label
                 key={o.label}
-                className={`cursor-pointer rounded-full border px-4 py-2 text-sm font-medium transition ${opt === o.label ? "border-ink bg-ink text-white" : "border-ink/20 bg-white hover:border-ink"}`}
+                className={`cursor-pointer rounded-lg border px-4 py-2 text-sm font-medium transition ${opt === o.label ? "border-ink bg-ink text-white" : "border-ink/20 bg-white hover:border-ink"}`}
               >
                 <input type="radio" name="opt" className="sr-only" checked={opt === o.label} onChange={() => setOpt(o.label)} />
                 {o.label}
@@ -36,7 +36,7 @@ export function AddToCart({ product, soldOut }: { product: P; soldOut: boolean }
         </fieldset>
       )}
       <div className="flex items-center gap-3">
-        <div className="flex items-center rounded-full border border-ink/20 bg-white">
+        <div className="flex items-center rounded-lg border border-ink/20 bg-white">
           <button className="px-4 py-3 text-lg" onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="Decrease">−</button>
           <span className="w-6 text-center font-semibold">{qty}</span>
           <button className="px-4 py-3 text-lg" onClick={() => setQty((q) => Math.min(10, q + 1))} aria-label="Increase">+</button>

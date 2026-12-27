@@ -22,18 +22,18 @@ export default function TestsPage() {
           {tests.map((t) => (
             <article key={t.id} className="card grid gap-6 overflow-hidden md:grid-cols-[280px_1fr]">
               {t.image ? (
-                <div className="relative aspect-[4/3] bg-wood-100 md:aspect-auto">
+                <div className="relative aspect-[4/3] bg-mist-100 md:aspect-auto">
                   <Image src={t.image} alt={t.title} fill className="object-cover" sizes="280px" />
                 </div>
               ) : (
-                <div className="flex items-center justify-center bg-wood-100 p-8 font-display text-3xl font-extrabold text-wood-600">{t.metric}</div>
+                <div className="flex items-center justify-center bg-mist-100 p-8 font-display text-3xl font-extrabold text-accent-600">{t.metric}</div>
               )}
               <div className="p-6 md:pl-0">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h2 className="font-display text-xl font-semibold">{t.title}</h2>
                   {t.tested_on && <span className="text-xs text-ink/50">Tested {t.tested_on}</span>}
                 </div>
-                {t.image && t.metric && <div className="mt-1 font-display text-2xl font-extrabold text-wood-600">{t.metric}</div>}
+                {t.image && t.metric && <div className="mt-1 font-display text-2xl font-extrabold text-accent-600">{t.metric}</div>}
                 <h3 className="mt-4 text-xs font-semibold uppercase tracking-wider text-ink/50">Method</h3>
                 <p className="mt-1 whitespace-pre-line text-ink/75">{t.method}</p>
                 <h3 className="mt-4 text-xs font-semibold uppercase tracking-wider text-ink/50">Result</h3>
