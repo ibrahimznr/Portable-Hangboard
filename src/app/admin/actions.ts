@@ -8,8 +8,10 @@ import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { safeHttpsUrl } from "@/lib/carriers";
 import { cleanGaId } from "@/lib/consent";
+import { cutoutProduct, CutoutError, type Cutout } from "@/lib/cutout";
 import { get, run, UPLOAD_DIR } from "@/lib/db";
 import { centsFromInput, slugify } from "@/lib/format";
+import { parseHeroImage } from "@/lib/hero-image";
 import { createInvoiceFor } from "@/lib/invoices";
 import { ORDER_STATUSES, type OrderStatus, type ProductOption, type Spec } from "@/lib/types";
 
@@ -76,6 +78,40 @@ export async function uploadLogo(_: LogoState, fd: FormData): Promise<LogoState>
 export async function removeLogo() {
   await requireAdmin();
   await setLogo("");
+}
+
+// ---------- Ana sayfa giriş görseli ----------
+async function setHeroImage(url: string) {
+  const old = parseHeroImage(get<{ value: string }>("SELECT value FROM settings WHERE key = 'hero_image'")?.value);
+  run("INSERT INTO settings (key, value) VALUES ('hero_image', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value", url);
+  if (old) await fs.rm(path.join(UPLOAD_DIR, path.basename(old.src)), { force: true });
+  revalidatePath("/", "layout");
+}
+
+export async function uploadHeroImage(_: LogoState, fd: FormData): Promise<LogoState> {
+  await requireAdmin();
+  const file = fd.get("file");
+  if (!(file instanceof File) || file.size === 0) return { error: "Dosya seçilmedi." };
+  if (!IMG[file.type]) return { error: "Yalnız JPG, PNG, WEBP veya AVIF yükleyebilirsiniz." };
+  if (file.size > 8 * 1024 * 1024) return { error: "Görsel en fazla 8 MB olabilir." };
+  let img: Cutout;
+  try {
+    img = await cutoutProduct(Buffer.from(await file.arrayBuffer()));
+  } catch (e) {
+    if (e instanceof CutoutError) return { error: e.message };
+    console.error("Giriş görseli işlenemedi", e);
+    return { error: "Bu dosya görsel olarak açılamadı. Başka bir dosya deneyin." };
+  }
+  const name = `hero-${crypto.randomBytes(8).toString("hex")}-${img.width}x${img.height}.webp`;
+  await fs.mkdir(UPLOAD_DIR, { recursive: true });
+  await fs.writeFile(path.join(UPLOAD_DIR, name), img.data);
+  await setHeroImage(`/uploads/${name}`);
+  return { ok: img.removed ? "Görsel yüklendi, zemini şeffaf yapıldı. Kenarları yukarıdaki önizlemede kontrol edin." : "Görsel yüklendi. Zemini zaten şeffaftı." };
+}
+
+export async function removeHeroImage() {
+  await requireAdmin();
+  await setHeroImage("");
 }
 
 // ---------- Ürünler ----------

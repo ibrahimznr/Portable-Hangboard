@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { money } from "@/lib/format";
+import { parseHeroImage } from "@/lib/hero-image";
 import { activeProducts, publishedFaqs, publishedTests, reservedQty, settings } from "@/lib/store";
 
 const FEATURES = [
@@ -27,6 +28,7 @@ export default function Home() {
   const s = settings();
   const products = activeProducts();
   const hero = products[0];
+  const heroImage = parseHeroImage(s.hero_image);
   const tests = publishedTests().slice(0, 3);
   const faqs = publishedFaqs().slice(0, 4);
 
@@ -52,6 +54,17 @@ export default function Home() {
           </div>
           {/* Telefonda ip metnin altında başladığı için üst ucu yumuşatılır */}
           <div className="flex justify-center max-md:[mask-image:linear-gradient(to_bottom,transparent,black_18%)] md:-mt-16 md:self-start">
+            {heroImage ? (
+              <Image
+                src={heroImage.src}
+                alt={hero?.name ?? s.store_name}
+                width={heroImage.width}
+                height={heroImage.height}
+                priority
+                className="h-auto max-h-[480px] w-auto max-w-full object-contain object-top md:max-h-[690px]"
+                sizes="(min-width: 768px) 50vw, 100vw"
+              />
+            ) : (
             <Image
               src="/images/hero-block.webp"
               alt="Hardwood grip block with three finger edges marked 25, 22 and 20, hanging from a blue cord"
@@ -61,6 +74,7 @@ export default function Home() {
               className="h-auto w-full max-w-[420px] md:max-w-[600px]"
               sizes="(min-width: 768px) 50vw, 420px"
             />
+            )}
           </div>
         </div>
       </section>

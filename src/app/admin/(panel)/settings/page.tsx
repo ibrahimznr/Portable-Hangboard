@@ -1,6 +1,8 @@
 import { saveSettings } from "@/app/admin/actions";
 import { PageTitle, Saved } from "@/components/admin-ui";
+import { HeroUploader } from "@/components/hero-uploader";
 import { LogoUploader } from "@/components/logo-uploader";
+import { parseHeroImage } from "@/lib/hero-image";
 import { settings } from "@/lib/store";
 import { stripeEnabled } from "@/lib/stripe";
 
@@ -14,6 +16,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/admin/s
       <PageTitle>Ayarlar</PageTitle>
       <Saved show={!!(await searchParams).saved} />
       <LogoUploader name={s.store_name} src={s.logo} />
+      <HeroUploader src={parseHeroImage(s.hero_image)?.src} />
       <form action={saveSettings} className="card space-y-4 p-5">
         <label className="block"><span className="label">Mağaza / marka adı</span><input name="store_name" defaultValue={s.store_name} className="input" /></label>
         <fieldset className="space-y-3 rounded-xl border border-ink/10 p-4">
